@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عالم مفتوح حياة واقعية مصرية</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: #07090d;
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; background: #1c261f; outline: none; }
+
+    .compass-bar {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(360px, 34vw);
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .compass-mission {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .compass-strip {
+      width: 100%;
+      height: 22px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.2), rgba(15,23,42,0.85) 20%, rgba(15,23,42,0.92) 50%, rgba(15,23,42,0.85) 80%, rgba(0,0,0,0.2));
+      border: 1px solid rgba(255,255,255,0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+    .compass-deg { color: #facc15; }
+
+    .work-progress-box {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(360px, 82vw);
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid #4ade80;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 19;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.75);
+    }
+    .work-progress-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #bbf7d0; }
+    .work-progress-track { width: 100%; height: 10px; background: rgba(0,0,0,0.7); border-radius: 999px; overflow: hidden; border: 1px solid rgba(255,255,255,0.18); }
+    .work-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #16a34a, #4ade80, #facc15); transition: width 0.1s linear; }
+
+    .hud {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      width: min(360px, 34vw);
+      max-height: 56vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-end;
+      pointer-events: auto;
+      z-index: 12;
+    }
+    .persona { font-size: 13px; font-weight: 900; color: #f8fafc; text-shadow: 0 2px 10px rgba(0,0,0,0.95); }
+    .money { font-size: 26px; line-height: 1.05; font-weight: 900; color: #ffffff; text-shadow: 0 2px 12px rgba(0,0,0,0.95); }
+    .hud-rows { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; width: 100%; }
+    .pill {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      backdrop-filter: blur(5px);
+      pointer-events: none;
+      color: #f1f5f9;
+    }
+    .pill.clickable { pointer-events: auto; cursor: pointer; }
+    .pill.clickable:hover { background: rgba(2, 132, 199, 0.88); }
+    .bars { width: 100%; display: flex; flex-direction: column; gap: 4px; margin-top: 2px; }
+    .bar { width: 100%; height: 7px; background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #16a34a, #4ade80); transition: width 0.15s; }
+    .bar-fill.stamina { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+
+    .iphone-mini-card {
+      position: fixed;
+      bottom: 132px;
+      right: 12px;
+      width: 164px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #9ca3af;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.75);
+      overflow: hidden;
+      z-index: 14;
+      cursor: pointer;
+    }
+    .iphone-mini-screen {
+      height: 76px;
+      background: radial-gradient(circle at 70% 35%, #38bdf8 0%, #1d4ed8 42%, #0f172a 100%);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .iphone-mini-top { display: flex; justify-content: space-between; font-size: 9px; font-weight: 800; color: #e2e8f0; }
+    .iphone-mini-island { width: 42px; height: 9px; background: #000; border-radius: 999px; margin: 0 auto; }
+    .iphone-mini-footer { padding: 5px 8px; background: rgba(2, 6, 23, 0.94); display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; font-weight: 800; }
+
+    .legend {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      width: 224px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      line-height: 1.5;
+      z-index: 10;
+    }
+    .player-cam-box {
+      position: fixed;
+      top: 196px;
+      left: 10px;
+      width: 224px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(56, 189, 248, 0.85);
+      background: rgba(2, 6, 23, 0.92);
+      z-index: 12;
+      pointer-events: none;
+    }
+    .player-cam-header { padding: 4px 8px; font-size: 10.5px; font-weight: 800; color: #bae6fd; background: rgba(15, 23, 42, 0.95); display: flex; justify-content: space-between; }
+    #playerCamCanvas { display: block; width: 224px; height: 112px; }
+
+    .controls {
+      position: fixed;
+      bottom: 244px;
+      right: 12px;
+      background: rgba(0,0,0,0.8);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 10.5px;
+      line-height: 1.45;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .touch-pad {
+      position: fixed;
+      bottom: 215px;
+      left: 226px;
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+      z-index: 20;
+      direction: ltr;
+    }
+    .touch-btn {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(255,255,255,0.45);
+      color: #fff;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .touch-btn:active, .touch-btn.active { background: rgba(2, 132, 199, 0.95); transform: scale(0.94); }
+    .touch-btn.w { grid-column: 2; grid-row: 1; }
+    .touch-btn.a { grid-column: 1; grid-row: 2; }
+    .touch-btn.s { grid-column: 2; grid-row: 2; }
+    .touch-btn.d { grid-column: 3; grid-row: 2; }
+    .touch-actions { position: fixed; bottom: 18px; right: 192px; display: flex; gap: 8px; z-index: 20; }
+    .touch-actions .touch-btn { width: 46px; height: 46px; font-size: 15px; border-radius: 50%; }
+
+    .dock-bar {
+      position: fixed;
+      bottom: 76px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 5px;
+      max-width: calc(100vw - 245px);
+      z-index: 22;
+    }
+    .cam-toggle, .upg-toggle, .id-toggle, .gfx-toggle, .uber-toggle, .phone-toggle, .income-toggle, .atm-toggle, .life-toggle, .tel-toggle, .shop-toggle {
+      position: static;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .shop-toggle { border: 1px solid #f472b6; color: #fce7f3; }
+    .tel-toggle { border: 1px solid #22d3ee; color: #cffafe; }
+    .life-toggle { border: 1px solid #f472b6; color: #fbcfe8; }
+    .atm-toggle { border: 1px solid #34d399; color: #a7f3d0; }
+    .cam-toggle { border: 1px solid #7dd3fc; color: #e0f2fe; }
+    .income-toggle { border: 1px solid #4ade80; color: #bbf7d0; }
+    .gfx-toggle { border: 1px solid #38bdf8; color: #bae6fd; }
+    .id-toggle { border: 1px solid #facc15; }
+    .upg-toggle { border: 1px solid #4ade80; }
+    .uber-toggle { border: 1px solid #facc15; color: #fef08a; }
+    .phone-toggle { border: 1px solid #c084fc; color: #f3e8ff; }
+
+    body:not(.show-ui-buttons) .touch-pad,
+    body:not(.show-ui-buttons) .touch-actions,
+    body:not(.show-ui-buttons) .dock-bar { display: none !important; }
+
+    .minimap-wrap { position: fixed; bottom: 14px; left: 14px; z-index: 12; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .minimap { width: 184px; height: 184px; border: 2.5px solid rgba(255, 255, 255, 0.72); border-radius: 50%; background: #141a16; cursor: pointer; }
+    .minimap.expanded { width: 310px; height: 310px; border-radius: 22px; }
+    .location-badge { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 3px 12px; font-size: 11.5px; font-weight: 800; }
+
+    .prompt { position: fixed; top: 56%; left: 50%; transform: translate(-50%, 0); background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(255,255,255,0.75); color: #f8fafc; padding: 7px 16px; border-radius: 10px; font-size: 14px; font-weight: 800; display: none; z-index: 14; }
+    .toast { position: fixed; top: 128px; left: 50%; transform: translateX(-50%); background: rgba(2, 132, 199, 0.96); color: #fff; padding: 8px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 700; display: none; z-index: 18; }
+    .dialog { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); width: min(840px, 95vw); background: rgba(15, 23, 42, 0.98); border: 2px solid #38bdf8; border-radius: 16px; padding: 16px; display: none; flex-direction: column; gap: 10px; z-index: 25; max-height: 80vh; overflow-y: auto; }
+    .dialog h3 { font-size: 17px; color: #facc15; }
+    .dialog p { font-size: 13px; line-height: 1.6; color: #e2e8f0; white-space: pre-line; }
+    .dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dialog button { flex: 1; min-width: 240px; background: #1e293b; color: #fff; border: 1px solid #38bdf8; border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: right; }
+    .dialog button:hover { background: #0284c7; }
+
+    .iphone-frame {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 326px;
+      border-radius: 46px; padding: 12px;
+      background: linear-gradient(145deg, #5b1829, #250a12);
+      border: 4px solid #8a384c;
+      box-shadow: 0 28px 70px rgba(0,0,0,0.88), inset 0 0 8px rgba(255,255,255,0.22);
+      display: none; flex-direction: column; gap: 8px; z-index: 30;
+    }
+    .iphone-island { width: 112px; height: 26px; background: #000; border-radius: 999px; margin: 2px auto 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; }
+    .iphone-lens { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle, #1e3a8a, #020617); border: 1px solid #334155; }
+    .iphone-screen { background: linear-gradient(180deg, #0b1120 0%, #172554 48%, #0f172a 100%); border-radius: 34px; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 76vh; overflow-y: auto; border: 1px solid rgba(255,255,255,0.12); }
+    .iphone-status { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; color: #e2e8f0; padding: 0 4px; }
+    .iphone-title { font-size: 13.5px; font-weight: 900; color: #f8fafc; text-align: center; }
+    .iphone-info { font-size: 11px; color: #cbd5e1; background: rgba(15,23,42,0.82); padding: 8px; border-radius: 14px; white-space: pre-line; border: 1px solid rgba(255,255,255,0.1); }
+    .iphone-orders { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+    .order-card { background: rgba(15,23,42,0.92); border: 1px solid rgba(250,204,21,0.45); border-radius: 12px; padding: 8px; font-size: 11px; display: flex; flex-direction: column; gap: 5px; }
+    .order-row { display: flex; justify-content: space-between; font-weight: 700; color: #fef08a; }
+    .order-accept { background: #16a34a; color: #fff; border: none; border-radius: 8px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .iphone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .iphone-btn { background: rgba(30,41,59,0.95); color: #fff; border: 1px solid rgba(192,132,252,0.45); border-radius: 12px; padding: 8px 6px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+    .iphone-btn:hover { background: rgba(56,189,248,0.28); }
+    .iphone-colors { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
+    .color-chip { font-size: 10px; padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3); background: rgba(15,23,42,0.85); color: #fff; cursor: pointer; }
+    .color-chip.active { border-color: #facc15; background: rgba(250,204,21,0.18); }
+    .iphone-home-bar { width: 110px; height: 4px; background: rgba(255,255,255,0.55); border-radius: 999px; margin: 2px auto 0; }
+  </style>
+</head>
+<body class="show-ui-buttons">
+  <canvas id="game" tabindex="0"></canvas>
+
+  <div class="compass-bar">
+    <div class="compass-mission" id="missionBanner">🎯 المهمة: توصيل طلب Uber | 100 طلب متاح</div>
+    <div class="compass-strip">
+      <span>غ</span><span>ش.م</span><span class="compass-deg" id="compassHeading">م180</span><span>ج.ش</span><span>ق</span>
+    </div>
+  </div>
+
+  <div class="work-progress-box" id="workProgressBox">
+    <div class="work-progress-head">
+      <span id="workProgressTitle">💼 جاري العمل...</span>
+      <span id="workProgressPct">0%</span>
+    </div>
+    <div class="work-progress-track">
+      <div class="work-progress-fill" id="workProgressFill"></div>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="persona">🇪🇬 عالم مفتوح حياة واقعية مصرية</div>
+    <div class="money" id="money">$12,000</div>
+    <div class="hud-rows">
+      <div class="pill clickable" id="phoneModelPill" style="border-color:#c084fc; color:#f3e8ff;">📱 iPhone 18 Pro (Burgundy)</div>
+      <div class="pill clickable" id="bankPill" style="border-color:#facc15;">🏦 بنك مصر: فتح بـ 3000</div>
+      <div class="pill clickable" id="nbePill">🏛️ البنك الأهلي: فتح بـ 3000</div>
+      <div class="pill clickable" id="cibPill">💳 CIB: فتح بـ 3000</div>
+      <div class="pill clickable" id="elecPill" style="border-color:#facc15; color:#fef08a;">⚡ الكهرباء: غير مختارة</div>
+      <div class="pill clickable" id="waterPill" style="border-color:#38bdf8; color:#bae6fd;">💧 المياه: غير مختارة</div>
+      <div class="pill clickable" id="carrierPill" style="border-color:#22d3ee; color:#cffafe;">📶 الموبايل: غير مفعّل</div>
+      <div class="pill clickable" id="marriagePill" style="border-color:#f472b6; color:#fbcfe8;">💍 الحالة: أعزب</div>
+      <div class="pill clickable" id="metersPill">💡 نور: 12 kWh ($35) • 💧 مياه: 6 م³ ($20)</div>
+      <div class="pill clickable" id="wifiPill">📡 راوتر Wi-Fi: غير مركب</div>
+      <div class="pill clickable" id="peoplePill" style="border-color:#c084fc; color:#f3e8ff;">🧑‍🤝‍🧑 تطوير الناس: Lv.1</div>
+      <div class="pill clickable" id="carSpecPill" style="border-color:#38bdf8; color:#bae6fd;">🚘 Elantra CN7 • ⛽100% 🔧100%</div>
+      <div class="pill clickable" id="atmPill" style="border-color:#34d399; color:#a7f3d0;">🏧 ATM 24/7: متبقي $3,500</div>
+      <div class="pill" id="signalPill" style="border-color:#4ade80; color:#bbf7d0;">🚦 الإشارة: خضراء</div>
+      <div class="pill" id="staminaPill" style="border-color:#38bdf8; color:#bae6fd;">⚡ الطاقة: 100%</div>
+      <div class="pill" id="clockPill">🕒 08:00 • ☀️ نهار • ⭐ 0/5</div>
+      <div class="pill" id="walletPill">💳 محفظة Uber: $0</div>
+      <div class="pill" id="ordersPill">📲 طلبات Uber: 100 | مهمة: 0/5</div>
+      <div class="pill" id="workQualityPill">🌟 جودة الشغل: 1.0x</div>
+      <div class="pill" id="uberPill">🚖 Uber (1.15x): 0 رحلة</div>
+      <div class="pill clickable" id="homePill">🏡 الشقق: غير مملوكة</div>
+    </div>
+    <div class="bars">
+      <div class="bar"><div class="bar-fill" id="hpBar"></div></div>
+      <div class="bar"><div class="bar-fill stamina" id="staminaBar"></div></div>
+    </div>
+  </div>
+
+  <div class="iphone-mini-card" id="iphoneMiniCard" title="افتح iPhone 18">
+    <div class="iphone-mini-screen">
+      <div class="iphone-mini-top"><span id="miniPhoneName">iPhone 18 Pro</span><span>5G</span></div>
+      <div class="iphone-mini-island"></div>
+      <div class="iphone-mini-top"><span id="miniWallet">محفظة Uber: $0</span></div>
+    </div>
+    <div class="iphone-mini-footer"><span id="speedPill">0 كم/س</span><span>📱</span></div>
+  </div>
+
+  <div class="legend">
+    <strong>عالم مفتوح حياة واقعية مصرية</strong><br>
+    🏦 بنوك • 🏠 سكنات • 📱 محل موبايلات<br>
+    🔫 أسلحة • 🚨 شرطة • 🏢 شركات<br>
+    🎮 <code>W</code> <code>A</code> <code>D</code> • <code>E</code> تفاعل • <code>K</code> شغل • <code>H</code> إخفاء الأزرار
+  </div>
+
+  <div class="player-cam-box" id="playerCamBox">
+    <div class="player-cam-header"><span>👁️ كاميرا اللاعب</span><span id="camDirLabel">شرق →</span></div>
+    <canvas id="playerCamCanvas" width="224" height="112"></canvas>
+  </div>
+
+  <div class="prompt" id="prompt">E اركب السيارة</div>
+  <div class="toast" id="toast"></div>
+
+  <div class="iphone-frame" id="iphoneFrame">
+    <div class="iphone-island"><div class="iphone-lens"></div></div>
+    <div class="iphone-screen">
+      <div class="iphone-status"><span id="ipClock">17:45</span><span>5G 🔋96%</span></div>
+      <div class="iphone-title" id="ipTitle">iPhone 18 Pro • A20 Pro</div>
+      <div class="iphone-colors" id="iphoneColors"></div>
+      <div class="iphone-info" id="iphoneInfo"></div>
+      <div class="iphone-orders" id="iphoneOrders"></div>
+      <div class="iphone-grid">
+        <button class="iphone-btn" id="ipStoreBtn">🛒 محل الموبايلات</button>
+        <button class="iphone-btn" id="ipTransferBtn">💸 تحويل للبنك</button>
+        <button class="iphone-btn" id="ipFleetBtn">🔧 الورشة والسيارات</button>
+        <button class="iphone-btn" id="ipRefreshOrdersBtn">🔄 100 طلب جديد</button>
+        <button class="iphone-btn" id="ipWifiBtn">📡 راوتر Wi-Fi</button>
+        <button class="iphone-btn" id="ipTelBtn">📶 شركات الموبايل</button>
+        <button class="iphone-btn" id="ipMetersBtn">⚡💧 الكهرباء والمياه</button>
+        <button class="iphone-btn" id="ipCloseBtn">إغلاق</button>
+      </div>
+      <div class="iphone-home-bar"></div>
+    </div>
+  </div>
+
+  <div class="dialog" id="dialog">
+    <h3 id="dialogTitle"></h3>
+    <p id="dialogText"></p>
+    <div class="dialog-actions" id="dialogActions"></div>
+  </div>
+
+  <div class="minimap-wrap">
+    <canvas class="minimap" id="minimap" width="320" height="320"></canvas>
+    <div class="location-badge" id="locationBadge">📍 شبرا مصر - شارع شبرا</div>
+  </div>
+
+  <div class="controls">
+    <strong>التحكم:</strong><br>
+    • حركة: <code>W</code> <code>A</code> <code>D</code> • ضرب: <code>J</code><br>
+    • تفاعل: <code>E</code> • سيارة: <code>F</code> • شغل: <code>K</code>
+  </div>
+
+  <div class="touch-pad">
+    <button class="touch-btn w" data-key="w">W</button>
+    <button class="touch-btn a" data-key="a">A</button>
+    <button class="touch-btn s" data-key="s">S</button>
+    <button class="touch-btn d" data-key="d">D</button>
+  </div>
+
+  <div class="touch-actions">
+    <button class="touch-btn" id="btnPunch" title="ضرب (J)">👊</button>
+    <button class="touch-btn" id="btnInteractE" title="تفاعل (E)">E</button>
+    <button class="touch-btn" id="btnInteractF" title="سيارة (F)">F</button>
+    <button class="touch-btn" id="btnHorn" title="تحية/كلاكس">👋</button>
+  </div>
+
+  <div class="dock-bar">
+    <button class="shop-toggle" id="togglePhoneShop">🛒 محل موبايلات</button>
+    <button class="tel-toggle" id="toggleTel">📶⚡💧 شركات</button>
+    <button class="life-toggle" id="toggleLife">💍 حياة/فواتير</button>
+    <button class="atm-toggle" id="toggleAtm">🏧 ATM</button>
+    <button class="cam-toggle" id="toggleCam">📷 كاميرا</button>
+    <button class="income-toggle" id="toggleIncome">💼 شغل (K)</button>
+    <button class="gfx-toggle" id="toggleGfx">🎨 جودة: متوسط</button>
+    <button class="id-toggle" id="toggleId">🪪 هويتي</button>
+    <button class="upg-toggle" id="toggleUpg">🔧 ورشة</button>
+    <button class="uber-toggle" id="toggleUber">🚖 Uber</button>
+    <button class="phone-toggle" id="togglePhone">📱 iPhone 18</button>
+  </div>
+
+  <script>
+    const GAME_TITLE = "عالم مفتوح حياة واقعية مصرية";
+    const SAVE_KEY = "egypt_open_world_save_v13";
+    const BANK_OPEN_FEE = 3000;
+    const UBER_TARGET_OFFERS = 100;
+    const UBER_TIER_KEYS = ["UberX", "UberComfort", "UberBlack", "UberXL", "UberVIP", "UberAirport"];
+    const ATM_DAILY_LIMIT = 3500;
+    const WORLD_SIZE = 4000, BLOCK = 500, ROAD_W = 140, SIDEWALK_W = 34;
+
+    const IPHONE_FINISHES = [
+      { id: "burgundy", name: "Burgundy", bg: "linear-gradient(145deg,#5b1829,#250a12)", border: "#8a384c" },
+      { id: "glacier",  name: "Glacier",  bg: "linear-gradient(145deg,#4d6b80,#1b2a36)", border: "#7ca2bd" },
+      { id: "silver",   name: "Silver",   bg: "linear-gradient(145deg,#8b939e,#3a3f47)", border: "#cbd5e1" },
+      { id: "black",    name: "Black",    bg: "linear-gradient(145deg,#27272a,#09090b)", border: "#52525b" }
+    ];
+
+    const PHONE_STORE_CATALOG = [
+      { id: "iphone18_pro_256",     name: "iPhone 18 Pro (256GB)",        price: 1199, chip: "A20 Pro", bonus: 0.18, color: "burgundy" },
+      { id: "iphone18_pro_512",     name: "iPhone 18 Pro (512GB)",        price: 1399, chip: "A20 Pro", bonus: 0.22, color: "glacier" },
+      { id: "iphone18_promax_256",  name: "iPhone 18 Pro Max (256GB)",    price: 1299, chip: "A20 Pro", bonus: 0.25, color: "black" },
+      { id: "iphone18_promax_512",  name: "iPhone 18 Pro Max (512GB)",    price: 1499, chip: "A20 Pro", bonus: 0.28, color: "silver" },
+      { id: "iphone_duo_256",       name: "iPhone Duo قابل للطي (256GB)", price: 1999, chip: "A20 Pro", bonus: 0.36, color: "silver" },
+      { id: "iphone18_base_256",    name: "iPhone 18 (256GB)",            price: 999,  chip: "A20",     bonus: 0.14, color: "glacier" },
+      { id: "iphone18e_256",        name: "iPhone 18e (256GB)",           price: 699,  chip: "A20",     bonus: 0.09, color: "black" },
+      { id: "galaxy_s26_ultra_256", name: "Samsung Galaxy S26 Ultra",     price: 1299, chip: "SD 8 Elite Gen 5", bonus: 0.24, color: "black" },
+      { id: "galaxy_s26_ultra_512", name: "Samsung S26 Ultra (512GB)",    price: 1499, chip: "SD 8 Elite Gen 5", bonus: 0.27, color: "silver" },
+      { id: "redmi_note_15",        name: "Xiaomi Redmi Note 15 Pro",     price: 380,  chip: "Dimensity", bonus: 0.05, color: "glacier" },
+      { id: "samsung_a56",          name: "Samsung Galaxy A56 5G",        price: 420,  chip: "Exynos",    bonus: 0.06, color: "black" }
+    ];
+
+    const ELECTRIC_COMPANIES = [
+      { id: "ncedc", name: "شركة شمال القاهرة للكهرباء", rate: 1.0,  x: 620,  y: 1520, color: "#ca8a04" },
+      { id: "scedc", name: "شركة جنوب القاهرة للكهرباء", rate: 1.05, x: 3320, y: 1540, color: "#d97706" },
+      { id: "aedc",  name: "شركة الإسكندرية للكهرباء",   rate: 0.95, x: 3320, y: 3300, color: "#eab308" }
+    ];
+    const WATER_COMPANIES = [
+      { id: "cawc", name: "شركة مياه القاهرة الكبرى", rate: 1.0,  x: 620,  y: 3300, color: "#0284c7" },
+      { id: "awdc", name: "شركة مياه الإسكندرية",      rate: 0.95, x: 1960, y: 540,  color: "#0369a1" },
+      { id: "gawc", name: "شركة مياه الجيزة",           rate: 1.08, x: 3320, y: 540,  color: "#0ea5e9" }
+    ];
+    const MOBILE_CARRIERS = [
+      { id: "vodafone", name: "فودافون (010)",  plan: "فليكس 120",  price: 250, bonus: 0.10, x: 1420, y: 3440, color: "#dc2626" },
+      { id: "orange",   name: "أورانج (012)",    plan: "GO 140",     price: 240, bonus: 0.08, x: 2480, y: 3440, color: "#ea580c" },
+      { id: "etisalat", name: "إي آند (011)",    plan: "حكاية 110",  price: 220, bonus: 0.07, x: 2920, y: 2460, color: "#16a34a" },
+      { id: "we",       name: "WE (015)",        plan: "إنديجو 150", price: 200, bonus: 0.09, x: 1420, y: 540,  color: "#7e22ce" }
+    ];
+    const BRIDES_CATALOG = [
+      { id: "salma",  name: "سلمى",  dowry: 800,  bonus: 90,  hijab: "#9d174d", shirt: "#be185d" },
+      { id: "mariam", name: "مريم",  dowry: 1200, bonus: 130, hijab: "#4c1d95", shirt: "#6d28d9" },
+      { id: "nadia",  name: "نادية", dowry: 1600, bonus: 170, hijab: "#115e59", shirt: "#0f766e" },
+      { id: "dina",   name: "دينا",  dowry: 2200, bonus: 230, hijab: "#7c2d12", shirt: "#b45309" }
+    ];
+    const CUSTOM_CARS_CATALOG = [
+      { id: "elantra_cn7", name: "Hyundai Elantra CN7", price: 0,    color: "#1e3a8a", speedBonus: 1.0,  styleBonus: 0.05 },
+      { id: "corolla_gr",  name: "Toyota Corolla GR",    price: 1800, color: "#1d4ed8", speedBonus: 1.15, styleBonus: 0.12 },
+      { id: "tucson_nx4",  name: "Hyundai Tucson NX4",   price: 3200, color: "#334155", speedBonus: 1.25, styleBonus: 0.18 },
+      { id: "merc_s500",   name: "Mercedes S500 VIP",    price: 6500, color: "#18181b", speedBonus: 1.4,  styleBonus: 0.28 }
+    ];
+    const WIFI_PLANS = [
+      { id: "we_100",         provider: "WE",       speed: "100 Mbps", price: 250, monthly: 45,  bonus: 0.12 },
+      { id: "vodafone_fiber", provider: "فودافون", speed: "200 Mbps", price: 420, monthly: 70,  bonus: 0.20 },
+      { id: "orange_max",     provider: "أورانج",   speed: "500 Mbps", price: 680, monthly: 105, bonus: 0.30 }
+    ];
+    const APARTMENTS_CATALOG = {
+      shubra:     { id: "shubra",     name: "شقة شبرا مصر",    buyPrice: 2500,  wall: "#1e293b" },
+      heliopolis: { id: "heliopolis", name: "شقة مصر الجديدة", buyPrice: 6000,  wall: "#1f2937" },
+      october:    { id: "october",    name: "بنتهاوس 6 أكتوبر", buyPrice: 14000, wall: "#2e1065" }
+    };
+    const CAR_BODY_KITS = {
+      stock:       { label: "قياسي",     stripe: null,      neon: null,      price: 0,   styleBonus: 0 },
+      sport:       { label: "سبورت GT",  stripe: "#38bdf8", neon: "#38bdf8", price: 320, styleBonus: 0.08 },
+      cairo_gold:  { label: "ذهبي مصري", stripe: "#facc15", neon: "#facc15", price: 540, styleBonus: 0.14 },
+      vip_stealth: { label: "VIP مطفي",  stripe: "#a855f7", neon: "#c084fc", price: 680, styleBonus: 0.18 }
+    };
+    const GFX_PRESETS = [
+      { id: "low",    label: "منخفض", dprCap: 1 },
+      { id: "medium", label: "متوسط", dprCap: 1.35 },
+      { id: "high",   label: "عالي",   dprCap: 1.85 },
+      { id: "ultra",  label: "ألترا",  dprCap: 2.2 }
+    ];
+    const PASSENGER_NAMES = ["أحمد", "مريم", "كريم", "سلمى", "يوسف", "نادية", "عمر", "دينا"];
+    const UBER_POINTS = [
+      { name: "بنك مصر", x: 1785, y: 2865 },
+      { name: "البنك الأهلي", x: 1265, y: 2865 },
+      { name: "بنك CIB", x: 760, y: 2865 },
+      { name: "الشقة الحقيقية", x: 735, y: 825 },
+      { name: "محل الموبايلات", x: 1620, y: 830 }
+    ];
+    const SHUBRA_SHOPS = [
+      { id: "cafe_salam", name: "مقهى السلام", x: 1020, y: 740, w: 150, h: 90, color: "#78350f", kind: "job" },
+      { id: "super_amana", name: "سوبرماركت الأمانة", x: 1200, y: 740, w: 170, h: 90, color: "#991b1b", kind: "job" },
+      { id: "juice_shop", name: "عصير قصب", x: 860, y: 740, w: 130, h: 90, color: "#15803d", kind: "rest" },
+      { id: "dev_office", name: "شركة تطوير ويب", x: 1410, y: 740, w: 185, h: 90, color: "#1d4ed8", kind: "job" }
+    ];
+    const JOBS_CATALOG = [
+      { id: "barista", title: "☕ باريستا في مقهى السلام", place: "مقهى السلام", x: 1095, y: 785, pay: 180, durationMs: 4500, staminaCost: 18 },
+      { id: "cashier", title: "🛒 كاشير في سوبرماركت الأمانة", place: "سوبرماركت الأمانة", x: 1285, y: 785, pay: 260, durationMs: 6000, staminaCost: 22 },
+      { id: "web_fix", title: "💻 إصلاح أخطاء موقع عميل", place: "شركة تطوير ويب", x: 1502, y: 785, pay: 420, durationMs: 7000, staminaCost: 25 },
+      { id: "web_full", title: "🌐 برمجة متجر إلكتروني كامل", place: "شركة تطوير ويب", x: 1502, y: 785, pay: 850, durationMs: 10500, staminaCost: 35 }
+    ];
+    const WEAPONS_CATALOG = [
+      { id: "baton", name: "عصا دفاع", price: 180, dmg: 16 },
+      { id: "pistol", name: "مسدس مرخص 9mm", price: 950, dmg: 34 },
+      { id: "shotgun", name: "بندقية صيد", price: 2100, dmg: 55 }
+    ];
+
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const miniCanvas = document.getElementById("minimap");
+    const mctx = miniCanvas.getContext("2d");
+    const playerCamCanvas = document.getElementById("playerCamCanvas");
+    const pcamCtx = playerCamCanvas.getContext("2d");
+    const camDirLabel = document.getElementById("camDirLabel");
+
+    const moneyEl = document.getElementById("money");
+    const phoneModelPillEl = document.getElementById("phoneModelPill");
+    const miniPhoneNameEl = document.getElementById("miniPhoneName");
+    const iphoneMiniCardEl = document.getElementById("iphoneMiniCard");
+    const elecPillEl = document.getElementById("elecPill");
+    const waterPillEl = document.getElementById("waterPill");
+    const carrierPillEl = document.getElementById("carrierPill");
+    const marriagePillEl = document.getElementById("marriagePill");
+    const metersPillEl = document.getElementById("metersPill");
+    const wifiPillEl = document.getElementById("wifiPill");
+    const clockPillEl = document.getElementById("clockPill");
+    const signalPillEl = document.getElementById("signalPill");
+    const staminaPillEl = document.getElementById("staminaPill");
+    const walletPillEl = document.getElementById("walletPill");
+    const miniWalletEl = document.getElementById("miniWallet");
+    const atmPillEl = document.getElementById("atmPill");
+    const peoplePillEl = document.getElementById("peoplePill");
+    const carSpecPillEl = document.getElementById("carSpecPill");
+    const ordersPillEl = document.getElementById("ordersPill");
+    const workQualityPillEl = document.getElementById("workQualityPill");
+    const uberPillEl = document.getElementById("uberPill");
+    const bankPillEl = document.getElementById("bankPill");
+    const nbePillEl = document.getElementById("nbePill");
+    const cibPillEl = document.getElementById("cibPill");
+    const homePillEl = document.getElementById("homePill");
+    const speedPillEl = document.getElementById("speedPill");
+    const missionBannerEl = document.getElementById("missionBanner");
+    const compassHeadingEl = document.getElementById("compassHeading");
+    const locationBadgeEl = document.getElementById("locationBadge");
+    const hpBar = document.getElementById("hpBar");
+    const staminaBar = document.getElementById("staminaBar");
+    const workProgressBoxEl = document.getElementById("workProgressBox");
+    const workProgressTitleEl = document.getElementById("workProgressTitle");
+    const workProgressPctEl = document.getElementById("workProgressPct");
+    const workProgressFillEl = document.getElementById("workProgressFill");
+    const promptEl = document.getElementById("prompt");
+    const toastEl = document.getElementById("toast");
+    const dialogEl = document.getElementById("dialog");
+    const dialogTitleEl = document.getElementById("dialogTitle");
+    const dialogTextEl = document.getElementById("dialogText");
+    const dialogActionsEl = document.getElementById("dialogActions");
+    const gfxToggleBtn = document.getElementById("toggleGfx");
+    const iphoneFrameEl = document.getElementById("iphoneFrame");
+    const iphoneColorsEl = document.getElementById("iphoneColors");
+    const iphoneInfoEl = document.getElementById("iphoneInfo");
+    const iphoneOrdersEl = document.getElementById("iphoneOrders");
+    const ipTitleEl = document.getElementById("ipTitle");
+    const ipClockEl = document.getElementById("ipClock");
+
+    const ATM_STATIONS = [
+      { id: "atm_shubra", name: "ATM شبرا مصر 24/7", x: 920, y: 820, provider: "misr" },
+      { id: "atm_bank_misr", name: "ATM بنك مصر 24/7", x: 1920, y: 2860, provider: "misr" },
+      { id: "atm_nbe", name: "ATM الأهلي 24/7", x: 1340, y: 2865, provider: "nbe" },
+      { id: "atm_cib", name: "ATM CIB 24/7", x: 840, y: 2865, provider: "cib" },
+      { id: "atm_garage", name: "ATM الورشة 24/7", x: 2340, y: 2345, provider: "cib" }
+    ];
+
+    let gfxIdx = 1, lastTime = performance.now(), wantedLevel = 0, worldClockMinutes = 17 * 60 + 45;
+    let uberSurge = 1.15, uberStreak = 0, dailyQuest = { target: 5, progress: 0 };
+    let ownedApartments = [], ownedWeapons = [], ownedPhones = ["iphone18_pro_256"];
+    let atmDayStamp = 0, atmWithdrawnToday = 0;
+    let peopleUpgrade = { level: 1, tipsBonus: 0 };
+    let uberCarSpec = { model: "Hyundai Elantra CN7", carId: "elantra_cn7", engineLv: 1, fuel: 100, condition: 100, bodyKit: "stock", speedBonus: 1.0, styleBonus: 0.05 };
+    let ownedCars = ["elantra_cn7"];
+    let marriageState = { married: false, spouseName: "", bonus: 0 };
+    let metersState = { elecCompany: "", elecRate: 1.0, elecKwh: 12, elecBill: 35, waterCompany: "", waterRate: 1.0, waterM3: 6, waterBill: 20, powerCut: false, waterCut: false };
+    let mobileCarrierState = { active: false, name: "", plan: "", bonus: 0 };
+    let wifiRouterState = { installed: false, provider: "", speed: "", monthly: 0, bonus: 0 };
+    let audioCtx = null, camShake = 0, customWaypoint = null, toastTimer = null, frame = 0, activeJobTask = null;
+
+    const playerCam = { x: 1000, y: 980, mode: "ahead", zoom: 1.0, targetZoom: 1.0, smooth: 0.14, mapRotate: false, mapExpanded: false };
+    const keys = { w: false, a: false, s: false, d: false, shift: false, arrowup: false, arrowdown: false, arrowleft: false, arrowright: false };
+    let money, uberWallet, banks, uberStats, uberOffers, uberRide, iphoneState, job, upgrades;
+    let player, cars, uberCar, landmarks, npcs, trees;
+
+    function getActivePhone() {
+      return PHONE_STORE_CATALOG.find(p => p.id === iphoneState.modelId) || PHONE_STORE_CATALOG[0];
+    }
+    function applyPhoneTheme() {
+      const f = IPHONE_FINISHES.find(x => x.id === iphoneState.color) || IPHONE_FINISHES[0];
+      const active = getActivePhone();
+      iphoneFrameEl.style.background = f.bg;
+      iphoneFrameEl.style.borderColor = f.border;
+      iphoneMiniCardEl.style.borderColor = f.border;
+      ipTitleEl.textContent = `${active.name} • ${active.chip}`;
+      miniPhoneNameEl.textContent = active.name.split(" (")[0];
+      phoneModelPillEl.textContent = `📱 ${active.name.split(" (")[0]} (${f.name})`;
+    }
+    function openPhoneStoreMenu() {
+      const ownedList = ownedPhones.map(id => PHONE_STORE_CATALOG.find(p => p.id === id)?.name).filter(Boolean).join("، ");
+      openDialog(
+        "📱 محل آي فون 18 والموبايلات",
+        `رصيدك الحالي: $${money.toLocaleString()}\nموبايلك الحالي: ${getActivePhone().name}\nالأجهزة المملوكة: ${ownedList}`,
+        [
+          ...PHONE_STORE_CATALOG.map(p => {
+            const isOwned = ownedPhones.includes(p.id);
+            const isEquipped = iphoneState.modelId === p.id;
+            const label = isEquipped
+              ? `📲 مُستخدم حالياً: ${p.name}`
+              : (isOwned ? `✅ تفعيل: ${p.name} (مملوك)` : `🛒 شراء ${p.name} — $${p.price.toLocaleString()} (+${Math.round(p.bonus * 100)}% دخل)`);
+            return {
+              label,
+              onClick: () => {
+                if (!isOwned) {
+                  if (money < p.price) return showToast(`💸 تحتاج $${p.price.toLocaleString()} لشراء ${p.name}`);
+                  money -= p.price;
+                  ownedPhones.push(p.id);
+                  playSound(940, 0.14, "triangle");
+                  showToast(`🎉 مبروك! اشتريت ${p.name}`);
+                } else {
+                  showToast(`📲 تم التحويل إلى ${p.name}`);
+                }
+                iphoneState.modelId = p.id;
+                iphoneState.color = p.color;
+                applyPhoneTheme(); saveGameProgress(); updateHUD();
+              }
+            };
+          }),
+          { label: "إغلاق", onClick: () => {} }
+        ]
+      );
+    }
+
+    function getTrafficSignal() {
+      const m = Math.floor(frame / 260) % 3;
+      return m === 0 ? { key: "green", label: "خضراء", color: "#4ade80" } : (m === 1 ? { key: "yellow", label: "صفراء", color: "#facc15" } : { key: "red", label: "حمراء", color: "#ef4444" });
+    }
+    function playSound(freq = 520, dur = 0.07, type = "sine") {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq; g.gain.value = 0.04;
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+    function applyGraphicsPreset() {
+      const g = GFX_PRESETS[gfxIdx], dpr = Math.min(window.devicePixelRatio || 1, g.dprCap);
+      canvas.width = Math.round(window.innerWidth * dpr); canvas.height = Math.round(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); gfxToggleBtn.textContent = `🎨 جودة: ${g.label}`;
+    }
+    window.addEventListener("resize", applyGraphicsPreset); applyGraphicsPreset();
+
+    function showToast(msg) {
+      toastEl.textContent = msg; toastEl.style.display = "block";
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2600);
+    }
+    function openDialog(title, text, buttons) {
+      dialogTitleEl.textContent = title; dialogTextEl.textContent = text; dialogActionsEl.innerHTML = "";
+      buttons.forEach(b => {
+        const btn = document.createElement("button"); btn.textContent = b.label;
+        btn.onclick = () => { closeDialog(); b.onClick?.(); };
+        dialogActionsEl.appendChild(btn);
+      });
+      dialogEl.style.display = "flex";
+    }
+    function closeDialog() { dialogEl.style.display = "none"; }
+    function formatClock() { const t = Math.floor(worldClockMinutes) % 1440; return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`; }
+    function isNight() { const h = Math.floor(worldClockMinutes / 60) % 24; return h >= 19 || h < 5; }
+    function isSunset() { const h = Math.floor(worldClockMinutes / 60) % 24; return h >= 16 && h < 19; }
+    function shade(hex, amt) {
+      const n = parseInt(hex.replace("#", ""), 16);
+      return `rgb(${Math.min(255, Math.max(0, (n >> 16) + amt))},${Math.min(255, Math.max(0, ((n >> 8) & 255) + amt))},${Math.min(255, Math.max(0, (n & 255) + amt))})`;
+    }
+
+    function openGunShopMenu() {
+      openDialog("🔫 محل الأسلحة المرخص", `الأسلحة المملوكة: ${ownedWeapons.length ? ownedWeapons.join("، ") : "لا يوجد"}`, [
+        ...WEAPONS_CATALOG.map(w => ({
+          label: ownedWeapons.includes(w.id) ? `✅ ${w.name}` : `🔫 شراء ${w.name} ($${w.price})`,
+          onClick: () => {
+            if (ownedWeapons.includes(w.id)) return showToast(`معك ${w.name}`);
+            if (money < w.price) return showToast(`تحتاج $${w.price}`);
+            money -= w.price; ownedWeapons.push(w.id); saveGameProgress(); updateHUD();
+            showToast(`🔫 تم شراء ${w.name}`);
+          }
+        })),
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function openPoliceMenu() {
+      openDialog("🚨 مركز شرطة شبرا", `مستوى المطلوبية: ${wantedLevel}/5`, [
+        { label: "🪪 تجديد رخصة القيادة ($120)", onClick: () => { if (money < 120) return showToast("تحتاج $120"); money -= 120; saveGameProgress(); updateHUD(); showToast("✅ تم تجديد الرخصة"); } },
+        { label: "🕊️ تسوية مخالفة / إزالة النجوم ($250)", onClick: () => { if (money < 250) return showToast("تحتاج $250"); money -= 250; wantedLevel = 0; saveGameProgress(); updateHUD(); showToast("✅ تم إزالة المطلوبية"); } },
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function openCorpMenu(l) {
+      openDialog(`🏢 ${l.name}`, "مقر شركة تجارية — يمكنك استلام عقد عمل أو متابعة التراخيص.", [
+        { label: "📄 استلام عقد مشروع (+$450 بعد وردية)", onClick: () => startRealJob(JOBS_CATALOG[2]) },
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function startRealJob(jobDef) {
+      if (activeJobTask) return showToast("⏳ خلّص شغلك الحالي الأول!");
+      if (player.stamina < jobDef.staminaCost) return showToast(`😮‍💨 طاقتك (${Math.round(player.stamina)}%) مش كافية!`);
+      const totalPay = Math.round(jobDef.pay * getWorkQualityMultiplier());
+      activeJobTask = { ...jobDef, totalPay, elapsed: 0 };
+      workProgressTitleEl.textContent = jobDef.title; workProgressFillEl.style.width = "0%"; workProgressPctEl.textContent = "0%";
+      workProgressBoxEl.style.display = "flex"; customWaypoint = { x: jobDef.x, y: jobDef.y };
+      showToast(`💼 بدأت وردية: ${jobDef.place} (+$${totalPay})`);
+    }
+    function openJobsMenu() {
+      openDialog("💼 سوق العمل الواقعي", `طاقتك: ${Math.round(player.stamina)}% • جودة الشغل: ${getWorkQualityMultiplier()}x`, [
+        ...JOBS_CATALOG.map(j => ({ label: `${j.title} — $${Math.round(j.pay * getWorkQualityMultiplier())} (${j.durationMs / 1000}ث)`, onClick: () => startRealJob(j) })),
+        { label: "🥤 عصير قصب (طاقة 100% - $20)", onClick: () => { if (money < 20) return; money -= 20; player.stamina = 100; saveGameProgress(); updateHUD(); } },
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function ensureBankAccount(key) {
+      const meta = { misr: ["بنك مصر", "EG-MSR"], nbe: ["البنك الأهلي", "EG-NBE"], cib: ["بنك CIB", "EG-CIB"] }[key] || ["بنك مصر", "EG-MSR"];
+      if (!banks[key]) banks[key] = { opened: false, balance: 0, number: "" };
+      if (!banks[key].opened) banks[key] = { opened: true, balance: 0, number: `${meta[1]}-${Math.floor(100000000 + Math.random() * 900000000)}` };
+      return meta[0];
+    }
+    function syncAtmDayQuota() { const s = Math.floor(worldClockMinutes / 1440); if (s !== atmDayStamp) { atmDayStamp = s; atmWithdrawnToday = 0; } }
+    function getAtmRemainingLimit() { syncAtmDayQuota(); return Math.max(0, ATM_DAILY_LIMIT - atmWithdrawnToday); }
+    function openAtmMenu(key = "misr") {
+      syncAtmDayQuota();
+      openDialog("🏧 ATM 24/7", `المتبقي اليوم: $${getAtmRemainingLimit()} • الكاش: $${money} • محفظة Uber: $${uberWallet}`, [
+        { label: "💵 سحب $500", onClick: () => { ensureBankAccount(key); if (banks[key].balance < 500 || 500 > getAtmRemainingLimit()) return showToast("رصيد أو حد غير كافٍ"); banks[key].balance -= 500; money += 500; atmWithdrawnToday += 500; saveGameProgress(); updateHUD(); } },
+        { label: "📥 إيداع $500", onClick: () => { ensureBankAccount(key); if (money < 500) return showToast("كاش غير كافٍ"); money -= 500; banks[key].balance += 500; saveGameProgress(); updateHUD(); } },
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function openBankAccountMenu(key, name, prefix) {
+      const acc = banks[key] || { opened: false, balance: 0, number: "" };
+      if (!acc.opened) {
+        return openDialog(name, `فتح حساب بنكي في ${name} برسوم ${BANK_OPEN_FEE} جنيه`, [
+          { label: `فتح الحساب (${BANK_OPEN_FEE} جنيه)`, onClick: () => {
+            if (money < BANK_OPEN_FEE) return showToast(`تحتاج ${BANK_OPEN_FEE} جنيه`);
+            money -= BANK_OPEN_FEE;
+            banks[key] = { opened: true, balance: BANK_OPEN_FEE, number: `${prefix}-${Math.floor(100000 + Math.random() * 899999)}` };
+            playSound(900, 0.12, "triangle"); saveGameProgress(); updateHUD();
+          }},
+          { label: "إغلاق", onClick: () => {} }
+        ]);
+      }
+      openDialog(name, `رقم الحساب: ${acc.number}\nالرصيد: ${acc.balance} جنيه`, [
+        { label: `💸 تحويل محفظة Uber ($${uberWallet})`, onClick: () => { acc.balance += uberWallet; uberWallet = 0; saveGameProgress(); updateHUD(); } },
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function openElectricCompaniesMenu(preselect = null) {
+      if (preselect) { metersState.elecCompany = preselect.name; metersState.elecRate = preselect.rate; saveGameProgress(); updateHUD(); }
+      openDialog("⚡ شركات الكهرباء", `الشركة: ${metersState.elecCompany || "غير مختارة"} • الفاتورة: $${metersState.elecBill}`, [
+        ...ELECTRIC_COMPANIES.map(c => ({ label: `⚡ ${c.name} (${c.rate}x)`, onClick: () => { metersState.elecCompany = c.name; metersState.elecRate = c.rate; customWaypoint = { x: c.x, y: c.y }; saveGameProgress(); updateHUD(); } })),
+        { label: `💳 سداد ($${metersState.elecBill})`, onClick: () => { if (money < metersState.elecBill) return; money -= metersState.elecBill; metersState.elecBill = 0; metersState.powerCut = false; saveGameProgress(); updateHUD(); } },
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function openWaterCompaniesMenu(preselect = null) {
+      if (preselect) { metersState.waterCompany = preselect.name; metersState.waterRate = preselect.rate; saveGameProgress(); updateHUD(); }
+      openDialog("💧 شركات المياه", `الشركة: ${metersState.waterCompany || "غير مختارة"} • الفاتورة: $${metersState.waterBill}`, [
+        ...WATER_COMPANIES.map(c => ({ label: `💧 ${c.name} (${c.rate}x)`, onClick: () => { metersState.waterCompany = c.name; metersState.waterRate = c.rate; customWaypoint = { x: c.x, y: c.y }; saveGameProgress(); updateHUD(); } })),
+        { label: `💳 سداد ($${metersState.waterBill})`, onClick: () => { if (money < metersState.waterBill) return; money -= metersState.waterBill; metersState.waterBill = 0; metersState.waterCut = false; saveGameProgress(); updateHUD(); } },
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function openMobileCarriersMenu(preselect = null) {
+      openDialog("📶 شركات الموبايل", mobileCarrierState.active ? `الخط: ${mobileCarrierState.name}` : "اختر شركة:", [
+        ...MOBILE_CARRIERS.map(c => ({ label: `📶 ${c.name} • ${c.plan} ($${c.price})`, onClick: () => { if (preselect?.id !== c.id && money < c.price) return; if (preselect?.id !== c.id) money -= c.price; mobileCarrierState = { active: true, name: c.name, plan: c.plan, bonus: c.bonus }; saveGameProgress(); updateHUD(); } })),
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function getActiveBodyKit() { return CAR_BODY_KITS[uberCarSpec.bodyKit] || CAR_BODY_KITS.stock; }
+    function getWorkQualityMultiplier() {
+      return +(1 + (upgrades.work - 1) * 0.25 + (uberCarSpec.styleBonus || 0) + getActiveBodyKit().styleBonus + (getActivePhone().bonus || 0) + (wifiRouterState.installed ? wifiRouterState.bonus : 0) + (mobileCarrierState.active ? mobileCarrierState.bonus : 0)).toFixed(2);
+    }
+    function refreshUberOffers() {
+      uberOffers = Array.from({ length: UBER_TARGET_OFFERS }, (_, i) => ({
+        id: Date.now() + i, tier: UBER_TIER_KEYS[i % UBER_TIER_KEYS.length],
+        passenger: PASSENGER_NAMES[i % PASSENGER_NAMES.length],
+        pickup: UBER_POINTS[i % UBER_POINTS.length], dropoff: UBER_POINTS[(i + 2) % UBER_POINTS.length],
+        fare: Math.round((150 + (i % 6) * 35) * uberSurge * getWorkQualityMultiplier()),
+        stage: "to_pickup", boarded: false
+      }));
+    }
+    function acceptUberOffer(id) {
+      const o = uberOffers.find(x => x.id === id); if (!o) return;
+      uberRide = { ...o }; uberOffers = uberOffers.filter(x => x.id !== id);
+      iphoneFrameEl.style.display = "none"; updateHUD(); showToast(`🚖 تم قبول ${o.tier} (${o.passenger})`);
+    }
+    function updateUberRideProgress() {
+      if (!uberRide) return;
+      if (uberRide.stage === "to_pickup" && Math.hypot(player.x - uberRide.pickup.x, player.y - uberRide.pickup.y) < 140) {
+        uberRide.stage = "to_dropoff"; uberRide.boarded = true; updateHUD(); showToast(`🧍 ركب ${uberRide.passenger}`);
+      } else if (uberRide.stage === "to_dropoff" && Math.hypot(player.x - uberRide.dropoff.x, player.y - uberRide.dropoff.y) < 150) {
+        const tip = Math.round(35 + peopleUpgrade.tipsBonus + marriageState.bonus * 0.25);
+        uberWallet += uberRide.fare + tip; uberStats.trips++; uberStreak++;
+        dailyQuest.progress = Math.min(dailyQuest.target, dailyQuest.progress + 1);
+        uberRide = null; playSound(880, 0.14, "triangle"); saveGameProgress(); updateHUD();
+        showToast(`🎉 تم التوصيل (+$${tip} بقشيش)`);
+      }
+    }
+    function openMarriageMenu() {
+      if (marriageState.married) return openDialog("💍 الحياة الزوجية", `متزوج من ${marriageState.spouseName}`, [{ label: "إغلاق", onClick: () => {} }]);
+      openDialog("💍 اختيار شريكة للزواج", "اختر:", [
+        ...BRIDES_CATALOG.map(b => ({ label: `💍 ${b.name} (مهر $${b.dowry})`, onClick: () => { if (money < b.dowry) return; money -= b.dowry; marriageState = { married: true, spouseName: b.name, bonus: b.bonus }; saveGameProgress(); updateHUD(); } })),
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function openWorkshopAndCarsMenu() {
+      openDialog("🔧 الورشة الواقعية والصيانة", `السيارة: ${uberCarSpec.model} • ⛽${Math.round(uberCarSpec.fuel)}% 🔧${Math.round(uberCarSpec.condition)}%`, [
+        ...CUSTOM_CARS_CATALOG.map(c => ({
+          label: ownedCars.includes(c.id) ? `✅ ${c.name}` : `🚘 شراء ${c.name} ($${c.price})`,
+          onClick: () => { if (!ownedCars.includes(c.id)) { if (money < c.price) return; money -= c.price; ownedCars.push(c.id); } uberCarSpec = { ...uberCarSpec, carId: c.id, model: c.name, speedBonus: c.speedBonus, styleBonus: c.styleBonus }; uberCar.color = c.color; saveGameProgress(); updateHUD(); }
+        })),
+        { label: "⛽ تفويل ($40)", onClick: () => { if (money < 40) return; money -= 40; uberCarSpec.fuel = 100; saveGameProgress(); updateHUD(); } },
+        { label: "🔧 صيانة شاملة ($80)", onClick: () => { if (money < 80) return; money -= 80; uberCarSpec.condition = 100; saveGameProgress(); updateHUD(); } },
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function openWifiRouterMenu() {
+      openDialog("📡 راوتر Wi-Fi", wifiRouterState.installed ? `${wifiRouterState.provider} (${wifiRouterState.speed})` : "اختر الباقة:", [
+        ...WIFI_PLANS.map(p => ({ label: `📡 ${p.provider} ${p.speed} ($${p.price})`, onClick: () => { if (money < p.price) return; money -= p.price; wifiRouterState = { installed: true, provider: p.provider, speed: p.speed, monthly: p.monthly, bonus: p.bonus }; saveGameProgress(); updateHUD(); } })),
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function openApartmentsMenu() {
+      openDialog("🏡 سكنات المعيشة", `المملوكة: ${ownedApartments.length}/3`, [
+        ...Object.values(APARTMENTS_CATALOG).map(a => ({ label: `${a.name} ($${a.buyPrice})`, onClick: () => { if (money < a.buyPrice) return; money -= a.buyPrice; ownedApartments.push(a.id); saveGameProgress(); updateHUD(); } })),
+        { label: "🛌 استراحة في الشقة (طاقة 100%)", onClick: () => { player.stamina = 100; player.hp = 100; updateHUD(); } },
+        { label: "إغلاق", onClick: () => {} }
+      ]);
+    }
+    function saveGameProgress() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify({ money, uberWallet, banks, uberCarSpec, ownedCars, ownedWeapons, ownedPhones, peopleUpgrade, ownedApartments, worldClockMinutes, marriageState, metersState, mobileCarrierState, wifiRouterState, iphoneState, stamina: player?.stamina ?? 100 })); } catch (_) {}
+    }
+    function loadGameProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY); if (!raw) return;
+        const d = JSON.parse(raw);
+        if (typeof d.money === "number") money = d.money;
+        if (typeof d.uberWallet === "number") uberWallet = d.uberWallet;
+        if (d.banks) banks = d.banks;
+        if (d.uberCarSpec) uberCarSpec = { ...uberCarSpec, ...d.uberCarSpec };
+        if (Array.isArray(d.ownedCars)) ownedCars = d.ownedCars;
+        if (Array.isArray(d.ownedWeapons)) ownedWeapons = d.ownedWeapons;
+        if (Array.isArray(d.ownedPhones)) ownedPhones = d.ownedPhones;
+        if (d.peopleUpgrade) peopleUpgrade = d.peopleUpgrade;
+        if (Array.isArray(d.ownedApartments)) ownedApartments = d.ownedApartments;
+        if (typeof d.worldClockMinutes === "number") worldClockMinutes = d.worldClockMinutes;
+        if (d.marriageState) marriageState = d.marriageState;
+        if (d.metersState) metersState = { ...metersState, ...d.metersState };
+        if (d.mobileCarrierState) mobileCarrierState = d.mobileCarrierState;
+        if (d.wifiRouterState) wifiRouterState = d.wifiRouterState;
+        if (d.iphoneState) iphoneState = { ...iphoneState, ...d.iphoneState };
+        if (typeof d.stamina === "number") player.stamina = d.stamina;
+      } catch (_) {}
+    }
+
+    function snapToSidewalk(npc) {
+      const side = npc.sidewalkSide || (npc.axis === "x" ? (Math.random() < 0.5 ? "north" : "south") : (Math.random() < 0.5 ? "west" : "east"));
+      npc.sidewalkSide = side;
+      const offset = ROAD_W / 2 + SIDEWALK_W / 2;
+      if (npc.axis === "x") {
+        const laneY = Math.round(npc.y / BLOCK) * BLOCK;
+        npc.laneCoord = laneY;
+        npc.y = laneY + (side === "north" ? -offset : offset);
+      } else {
+        const laneX = Math.round(npc.x / BLOCK) * BLOCK;
+        npc.laneCoord = laneX;
+        npc.x = laneX + (side === "west" ? -offset : offset);
+      }
+    }
+
+    function resetGame() {
+      landmarks = [
+        { id: "phone_shop", name: "محل iPhone 18 والموبايلات", icon: "📱", type: "phoneshop", x: 1620, y: 740, w: 235, h: 165, wall: "#4c1d95" },
+        { id: "bank_misr", name: "بنك مصر", icon: "🏦", type: "bank", x: 1660, y: 2640, w: 245, h: 175, wall: "#065f46" },
+        { id: "bank_nbe",  name: "البنك الأهلي", icon: "🏛️", type: "bank", x: 1140, y: 2640, w: 245, h: 175, wall: "#14532d" },
+        { id: "bank_cib",  name: "بنك CIB", icon: "💳", type: "bank", x: 640, y: 2640, w: 235, h: 175, wall: "#1e3a8a" },
+        { id: "home1",     name: "سكن شبرا", icon: "🏠", type: "housing", x: 620, y: 610, w: 230, h: 175, wall: "#475569" },
+        { id: "home2",     name: "عمارة النيل السكنية", icon: "🏘️", type: "housing", x: 1920, y: 610, w: 240, h: 175, wall: "#64748b" },
+        { id: "gunshop",   name: "محل الأسلحة", icon: "🔫", type: "gunshop", x: 2220, y: 610, w: 230, h: 165, wall: "#27272a" },
+        { id: "police",    name: "مركز الشرطة", icon: "🚨", type: "police", x: 2160, y: 1620, w: 250, h: 180, wall: "#1e3a8a" },
+        { id: "garage",    name: "الورشة الواقعية", icon: "🔧", type: "corp", x: 2160, y: 2140, w: 225, h: 165, wall: "#334155" },
+        { id: "corp_nile", name: "مجموعة النيل التجارية", icon: "🏢", type: "corp", x: 1120, y: 1620, w: 250, h: 180, wall: "#0f766e" },
+        ...ELECTRIC_COMPANIES.map(c => ({ id: `elec_${c.id}`, name: c.name, icon: "⚡", type: "corp", x: c.x - 110, y: c.y - 75, w: 220, h: 150, wall: c.color, kind: "elec", data: c })),
+        ...WATER_COMPANIES.map(c => ({ id: `water_${c.id}`, name: c.name, icon: "💧", type: "corp", x: c.x - 110, y: c.y - 75, w: 220, h: 150, wall: c.color, kind: "water", data: c })),
+        ...MOBILE_CARRIERS.map(c => ({ id: `tel_${c.id}`, name: c.name, icon: "📶", type: "corp", x: c.x - 105, y: c.y - 70, w: 210, h: 140, wall: c.color, kind: "tel", data: c }))
+      ];
+      trees = Array.from({ length: 24 }, (_, i) => ({ x: 560 + (i % 6) * 560, y: 560 + Math.floor(i / 6) * 820, r: 18 + (i % 3) * 4 }));
+      money = 12000; uberWallet = 0;
+      banks = { misr: { opened: false, balance: 0, number: "" }, nbe: { opened: false, balance: 0, number: "" }, cib: { opened: false, balance: 0, number: "" } };
+      uberStats = { trips: 0 }; uberRide = null;
+      iphoneState = { owned: true, modelId: "iphone18_pro_256", color: "burgundy" };
+      job = "مطور ويب حر"; upgrades = { car: 1, work: 1 };
+      player = { x: 1000, y: 980, vx: 0, vy: 0, facing: 1, angle: 0, moving: false, hp: 100, stamina: 100, inCar: null, shirt: "#38bdf8", pants: "#1e293b", skin: "#d6a079", hair: "#111827", punchTimer: 0, hitFlash: 0, walkCycle: 0, hasBag: true, role: "player" };
+      uberCar = { x: 1090, y: 970, angle: 0, speed: 0, color: "#1e3a8a", label: "السيارة الخاصة", isUber: true, kind: "sedan" };
+      cars = [
+        uberCar,
+        { x: 1450, y: 1000, angle: 0, speed: 2.3, cruise: true, axis: "x", color: "#0f172a", label: "سيارة ملاكي", kind: "sedan" },
+        { x: 1280, y: 1045, angle: Math.PI, speed: 1.9, cruise: true, axis: "x", color: "#111827", label: "توك توك", kind: "tuktuk" },
+        { x: 1500, y: 1400, angle: Math.PI / 2, speed: 2.1, cruise: true, axis: "y", color: "#f8fafc", label: "تاكسي القاهرة", kind: "taxi" }
+      ];
+      const skins = ["#f1c29b", "#e0b18c", "#d6a079", "#c78e65", "#b57a52"];
+      const shirts = ["#1d4ed8", "#0f766e", "#b45309", "#be185d", "#4338ca", "#334155", "#991b1b"];
+      const hijabs = ["#7c5e48", "#4c1d95", "#9d174d", "#115e59", "#374151"];
+      npcs = Array.from({ length: 28 }, (_, i) => {
+        const isFemale = i % 2 === 0;
+        const bride = BRIDES_CATALOG[i % BRIDES_CATALOG.length];
+        const isPolice = !isFemale && i % 7 === 3;
+        const axis = i % 3 === 0 ? "y" : "x";
+        const sidewalkSide = axis === "x" ? (i % 4 < 2 ? "north" : "south") : (i % 4 < 2 ? "west" : "east");
+        const npc = {
+          name: isPolice ? "شرطي" : (isFemale ? bride.name : ["أحمد", "كريم", "يوسف", "عمر"][i % 4]),
+          role: isPolice ? "police" : (i % 5 === 1 ? "worker" : "citizen"),
+          x: axis === "x" ? 620 + (i % 7) * 340 : 1000,
+          y: axis === "y" ? 620 + (i % 7) * 340 : 1000,
+          axis, sidewalkSide,
+          dir: i % 2 ? 1 : -1, facing: i % 2 ? 1 : -1,
+          speed: 0.72 + (i % 3) * 0.2,
+          shirt: isPolice ? "#1e3a8a" : shirts[i % shirts.length],
+          pants: isPolice ? "#0f172a" : "#1e293b",
+          skin: skins[i % skins.length], hair: "#111827",
+          isFemale, hijab: hijabs[i % hijabs.length],
+          moving: true, walkCycle: i * 1.2, hp: 100, hitFlash: 0, hasBag: i % 3 === 0
+        };
+        snapToSidewalk(npc);
+        return npc;
+      });
+      loadGameProgress(); uberCar.color = uberCarSpec.color || "#1e3a8a";
+      applyPhoneTheme(); refreshUberOffers(); updateHUD();
+    }
+
+    function drawSidewalks() {
+      const night = isNight() && !metersState.powerCut;
+      ctx.save();
+      for (let x = 0; x <= WORLD_SIZE; x += BLOCK) {
+        const leftX = x - ROAD_W / 2 - SIDEWALK_W;
+        const rightX = x + ROAD_W / 2;
+        ctx.fillStyle = night ? "#475569" : "#94a3b8";
+        ctx.fillRect(leftX, 0, SIDEWALK_W, WORLD_SIZE);
+        ctx.fillRect(rightX, 0, SIDEWALK_W, WORLD_SIZE);
+        ctx.strokeStyle = night ? "rgba(250,204,21,0.55)" : "rgba(248,250,252,0.75)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(x - ROAD_W / 2, 0); ctx.lineTo(x - ROAD_W / 2, WORLD_SIZE);
+        ctx.moveTo(x + ROAD_W / 2, 0); ctx.lineTo(x + ROAD_W / 2, WORLD_SIZE);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= WORLD_SIZE; y += BLOCK) {
+        const topY = y - ROAD_W / 2 - SIDEWALK_W;
+        const botY = y + ROAD_W / 2;
+        ctx.fillStyle = night ? "#475569" : "#94a3b8";
+        ctx.fillRect(0, topY, WORLD_SIZE, SIDEWALK_W);
+        ctx.fillRect(0, botY, WORLD_SIZE, SIDEWALK_W);
+        ctx.strokeStyle = night ? "rgba(250,204,21,0.55)" : "rgba(248,250,252,0.75)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, y - ROAD_W / 2); ctx.lineTo(WORLD_SIZE, y - ROAD_W / 2);
+        ctx.moveTo(0, y + ROAD_W / 2); ctx.lineTo(WORLD_SIZE, y + ROAD_W / 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawBuilding3D(l) {
+      const lift = l.type === "corp" ? 22 : (l.type === "housing" ? 18 : (l.type === "police" ? 16 : 14));
+      const depthX = 14;
+      const night = isNight() && !metersState.powerCut;
+      ctx.save();
+
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.beginPath(); ctx.roundRect(l.x + 12, l.y + 14, l.w + depthX * 0.5, l.h, 12); ctx.fill();
+      ctx.fillStyle = "#334155";
+      ctx.beginPath(); ctx.roundRect(l.x - 6, l.y + l.h - 14, l.w + 12, 20, 6); ctx.fill();
+
+      ctx.fillStyle = shade(l.wall, -38);
+      ctx.beginPath();
+      ctx.moveTo(l.x + l.w, l.y - lift + 6);
+      ctx.lineTo(l.x + l.w + depthX, l.y - lift + 16);
+      ctx.lineTo(l.x + l.w + depthX, l.y + l.h + 6);
+      ctx.lineTo(l.x + l.w, l.y + l.h);
+      ctx.closePath(); ctx.fill();
+
+      const wallGrad = ctx.createLinearGradient(l.x, l.y - lift, l.x, l.y + l.h);
+      wallGrad.addColorStop(0, shade(l.wall, 16)); wallGrad.addColorStop(1, shade(l.wall, -22));
+      ctx.fillStyle = wallGrad;
+      ctx.beginPath(); ctx.roundRect(l.x, l.y - lift, l.w, l.h, 10); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 1.5; ctx.stroke();
+
+      if (l.type === "phoneshop") {
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(l.x + 14, l.y - lift + 16, l.w - 28, l.h - 32);
+        const shelfGrad = ctx.createLinearGradient(l.x + 14, l.y - lift + 16, l.x + l.w - 14, l.y + l.h - 16);
+        shelfGrad.addColorStop(0, "rgba(192,132,252,0.38)");
+        shelfGrad.addColorStop(1, "rgba(56,189,248,0.35)");
+        ctx.fillStyle = shelfGrad; ctx.fillRect(l.x + 18, l.y - lift + 20, l.w - 36, l.h - 40);
+      } else if (l.type === "bank") {
+        ctx.fillStyle = "#d4af37"; ctx.fillRect(l.x - 4, l.y - lift - 4, l.w + 8, 10);
+        const cols = 4, gap = (l.w - 40) / cols;
+        for (let i = 0; i <= cols; i++) {
+          const cx = l.x + 18 + i * gap;
+          ctx.fillStyle = "#f1f5f9"; ctx.fillRect(cx, l.y - lift + 20, 10, l.h - 32);
+        }
+      } else if (l.type === "housing") {
+        const rows = 3, cols = 4;
+        for (let r = 0; r < rows; r++) {
+          const ry = l.y - lift + 16 + r * 42;
+          for (let c = 0; c < cols; c++) {
+            const cx = l.x + 18 + c * ((l.w - 36) / cols);
+            const lit = night && ((r * 7 + c * 13 + l.x) % 3 !== 0);
+            ctx.fillStyle = lit ? "#fef08a" : "#1e293b";
+            ctx.fillRect(cx, ry, 28, 20);
+          }
+        }
+      } else if (l.type === "gunshop") {
+        for (let s = 0; s < l.w; s += 24) {
+          ctx.fillStyle = (s / 24) % 2 === 0 ? "#dc2626" : "#facc15";
+          ctx.fillRect(l.x + s, l.y - lift, 12, 10);
+        }
+      } else if (l.type === "police") {
+        const blink = Math.floor(frame / 16) % 2 === 0;
+        const glow = ctx.createRadialGradient(l.x + l.w / 2, l.y - lift + 12, 2, l.x + l.w / 2, l.y - lift + 12, 34);
+        glow.addColorStop(0, blink ? "rgba(239,68,68,0.9)" : "rgba(59,130,246,0.9)");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(l.x + l.w / 2, l.y - lift + 12, 34, 0, Math.PI * 2); ctx.fill();
+      } else if (l.type === "corp") {
+        const glass = ctx.createLinearGradient(l.x, l.y - lift, l.x + l.w, l.y + l.h);
+        glass.addColorStop(0, "rgba(186,230,253,0.45)"); glass.addColorStop(1, "rgba(56,189,248,0.35)");
+        ctx.fillStyle = glass; ctx.fillRect(l.x + 12, l.y - lift + 14, l.w - 24, l.h - 28);
+      }
+
+      ctx.fillStyle = "rgba(2, 6, 23, 0.86)";
+      ctx.beginPath(); ctx.roundRect(l.x + 14, l.y + l.h / 2 - lift - 18, l.w - 28, 34, 8); ctx.fill();
+      ctx.strokeStyle = "rgba(250,204,21,0.45)"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "bold 11.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`${l.icon} ${l.name}`, l.x + l.w / 2, l.y + l.h / 2 - lift + 4);
+      ctx.restore();
+    }
+
+    function drawDetailedCharacter25D(p, isPlayer = false) {
+      const breathe = Math.sin(frame * 0.08 + (p.walkCycle || 0)) * 1.1;
+      const bob = p.moving ? Math.abs(Math.sin(p.walkCycle)) * 3.8 : Math.abs(breathe) * 0.4;
+      const stride = p.moving ? Math.sin(p.walkCycle) * 7.5 : 0;
+      const armSwing = isPlayer && p.punchTimer > 0 ? 13 : (p.moving ? -Math.sin(p.walkCycle) * 6 : 0);
+
+      ctx.save(); ctx.translate(p.x, p.y);
+      const shGrad = ctx.createRadialGradient(0, 4, 2, 0, 4, 22);
+      shGrad.addColorStop(0, "rgba(0,0,0,0.52)"); shGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = shGrad; ctx.beginPath(); ctx.ellipse(0, 4, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.scale(p.facing || 1, 1);
+
+      ctx.fillStyle = p.pants || "#1e293b";
+      ctx.beginPath(); ctx.roundRect(-8.5 + stride * 0.48, -12, 7, 14, 3); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(1.5 - stride * 0.48, -12, 7, 14, 3); ctx.fill();
+      ctx.fillStyle = "#09090b";
+      ctx.beginPath(); ctx.roundRect(-9.5 + stride * 0.48, -1, 9, 4.5, 2); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(1 - stride * 0.48, -1, 9, 4.5, 2); ctx.fill();
+
+      const skin = p.hitFlash > 0 ? "#fecaca" : (p.skin || "#d6a079");
+      ctx.fillStyle = shade(skin, -18);
+      ctx.beginPath(); ctx.roundRect(-13 - armSwing * 0.35, -27 + bob * 0.4, 5.5, 13, 2.5); ctx.fill();
+
+      const g = ctx.createLinearGradient(-11.5, -32, 11.5, -10);
+      g.addColorStop(0, shade(p.shirt, 30)); g.addColorStop(0.55, p.shirt); g.addColorStop(1, shade(p.shirt, -30));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-11.5, -31 + bob * 0.35, 23, 21, 7); ctx.fill();
+
+      if (p.role === "police") { ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(4, -24 + bob * 0.35, 2.5, 0, Math.PI * 2); ctx.fill(); }
+      else if (p.role === "worker") { ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2; ctx.strokeRect(-9, -28 + bob * 0.35, 18, 14); }
+      if (p.hasBag) { ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.roundRect(-15, -27 + bob * 0.35, 7.5, 14, 3); ctx.fill(); }
+
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.roundRect(6 + armSwing * 0.55, -27 + bob * 0.4, 6, 13, 2.5); ctx.fill();
+      ctx.fillStyle = shade(skin, -10); ctx.fillRect(-3.8, -35 + bob * 0.3, 7.6, 5.5);
+
+      if (p.isFemale) {
+        ctx.fillStyle = p.hijab || "#7c5e48"; ctx.beginPath(); ctx.ellipse(0, -42.5 + bob * 0.25, 10.5, 11.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(3.6, -41.5 + bob * 0.25, 5.8, 6.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(5.8, -42 + bob * 0.25, 1.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, -42.5 + bob * 0.25, 9.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#111827"; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(3, -45.5 + bob * 0.25); ctx.lineTo(7.5, -45.5 + bob * 0.25); ctx.stroke();
+        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(5.5, -42.5 + bob * 0.25, 1.55, 0, Math.PI * 2); ctx.fill();
+        if (p.role === "police") {
+          ctx.fillStyle = "#1e3a8a"; ctx.beginPath(); ctx.roundRect(-10, -52 + bob * 0.25, 22, 6, 3); ctx.fill();
+          ctx.fillStyle = "#facc15"; ctx.fillRect(2, -51 + bob * 0.25, 5, 3);
+        } else {
+          ctx.fillStyle = p.hair || "#111827"; ctx.beginPath(); ctx.arc(-1, -45.2 + bob * 0.25, 9.4, Math.PI * 0.85, Math.PI * 2.08); ctx.fill();
+        }
+      }
+      if (isPlayer) { ctx.strokeStyle = "#facc15"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.ellipse(0, 3.5, 19, 7, 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+
+      if (p.hp < 100 || p.hitFlash > 0) {
+        ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(p.x - 16, p.y - 67, 32, 4);
+        ctx.fillStyle = "#ef4444"; ctx.fillRect(p.x - 16, p.y - 67, 32 * Math.max(0, p.hp / 100), 4);
+      }
+      ctx.save(); ctx.font = "bold 10.5px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#f8fafc";
+      ctx.fillText(isPlayer ? (marriageState.married ? "أنت 💍" : "أنت") : p.name, p.x, p.y - 60);
+      ctx.restore();
+    }
+
+    function updateHUD() {
+      const sig = getTrafficSignal();
+      moneyEl.textContent = `$${money.toLocaleString()}`;
+      ipClockEl.textContent = formatClock();
+      bankPillEl.textContent = banks.misr.opened ? `🏦 بنك مصر: ${banks.misr.balance.toLocaleString()}` : `🏦 بنك مصر: فتح بـ ${BANK_OPEN_FEE}`;
+      nbePillEl.textContent = banks.nbe.opened ? `🏛️ البنك الأهلي: ${banks.nbe.balance.toLocaleString()}` : `🏛️ البنك الأهلي: فتح بـ ${BANK_OPEN_FEE}`;
+      cibPillEl.textContent = banks.cib.opened ? `💳 CIB: ${banks.cib.balance.toLocaleString()}` : `💳 CIB: فتح بـ ${BANK_OPEN_FEE}`;
+      elecPillEl.textContent = metersState.elecCompany ? `⚡ ${metersState.elecCompany}` : "⚡ الكهرباء: غير مختارة";
+      waterPillEl.textContent = metersState.waterCompany ? `💧 ${metersState.waterCompany}` : "💧 المياه: غير مختارة";
+      carrierPillEl.textContent = mobileCarrierState.active ? `📶 ${mobileCarrierState.name}` : "📶 الموبايل: غير مفعّل";
+      marriagePillEl.textContent = marriageState.married ? `💍 متزوج من ${marriageState.spouseName}` : "💍 الحالة: أعزب";
+      metersPillEl.textContent = `💡 نور: ${metersState.elecKwh} kWh ($${metersState.elecBill}) • 💧 مياه: ${metersState.waterM3} م³ ($${metersState.waterBill})`;
+      wifiPillEl.textContent = wifiRouterState.installed ? `📡 ${wifiRouterState.provider} (${wifiRouterState.speed})` : "📡 راوتر Wi-Fi: غير مركب";
+      atmPillEl.textContent = `🏧 ATM 24/7: متبقي $${getAtmRemainingLimit().toLocaleString()}`;
+      peoplePillEl.textContent = `🧑‍🤝‍🧑 تطوير الناس: Lv.${peopleUpgrade.level}`;
+      carSpecPillEl.textContent = `🚘 ${uberCarSpec.model} • ⛽${Math.round(uberCarSpec.fuel)}% 🔧${Math.round(uberCarSpec.condition)}%`;
+      signalPillEl.textContent = `🚦 الإشارة: ${sig.label}`; signalPillEl.style.borderColor = sig.color;
+      staminaPillEl.textContent = `⚡ الطاقة: ${Math.round(player.stamina)}%`;
+      clockPillEl.textContent = `🕒 ${formatClock()} • ${isNight() ? "🌙 ليل" : (isSunset() ? "🌅 غروب" : "☀️ نهار")} • ⭐ ${wantedLevel}/5`;
+      walletPillEl.textContent = `💳 محفظة Uber: $${uberWallet}`; miniWalletEl.textContent = `محفظة Uber: $${uberWallet}`;
+      ordersPillEl.textContent = `📲 طلبات Uber: ${uberOffers.length} | مهمة: ${dailyQuest.progress}/${dailyQuest.target}`;
+      workQualityPillEl.textContent = `🌟 جودة الشغل: ${getWorkQualityMultiplier()}x`;
+      uberPillEl.textContent = uberRide ? `🚖 ${uberRide.tier}: ${uberRide.dropoff.name}` : `🚖 Uber (${uberSurge}x): ${uberStats.trips} رحلة`;
+      homePillEl.textContent = ownedApartments.length ? `🏡 الشقق: ${ownedApartments.length} مملوكة` : "🏡 الشقق: غير مملوكة";
+      missionBannerEl.textContent = activeJobTask ? `💼 جاري العمل: ${activeJobTask.place} (+$${activeJobTask.totalPay})` : (uberRide ? `🚖 المهمة: ${uberRide.stage === "to_pickup" ? "التقاط " + uberRide.passenger : "توصيل إلى " + uberRide.dropoff.name}` : `🎯 المهمة: توصيل طلب Uber | ${uberOffers.length} طلب متاح`);
+      compassHeadingEl.textContent = `م${Math.round(((player.angle * 180 / Math.PI) + 360) % 360)}`;
+      camDirLabel.textContent = player.facing >= 0 ? "شرق →" : "غرب ←";
+      hpBar.style.width = `${player.hp}%`; staminaBar.style.width = `${player.stamina}%`;
+      speedPillEl.textContent = player.inCar ? `${Math.round(Math.abs(player.inCar.speed) * 18)} كم/س` : "0 كم/س";
+      const near = landmarks.find(l => Math.hypot(l.x + l.w / 2 - player.x, l.y + l.h / 2 - player.y) < 340);
+      locationBadgeEl.textContent = near ? `📍 شبرا مصر - ${near.name}` : "📍 شبرا مصر - شارع شبرا";
+    }
+
+    function drawCar25D(c) {
+      ctx.save(); ctx.translate(c.x, c.y);
+      ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.ellipse(0, 10, c.kind === "tuktuk" ? 20 : 38, 10, 0, 0, Math.PI * 2); ctx.fill();
+      if (c.kind === "tuktuk") {
+        ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.roundRect(-18, -16, 36, 22, 6); ctx.fill();
+        ctx.fillStyle = "#facc15"; ctx.fillRect(-16, -8, 32, 6);
+        ctx.fillStyle = "#09090b"; ctx.beginPath(); ctx.arc(-10, 8, 5, 0, Math.PI * 2); ctx.arc(10, 8, 5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const kit = c.isUber ? (CAR_BODY_KITS[uberCarSpec.bodyKit] || CAR_BODY_KITS.stock) : { stripe: null, neon: null };
+        if (kit.neon) { ctx.strokeStyle = kit.neon; ctx.lineWidth = 2; ctx.strokeRect(-37, -14, 74, 24); }
+        ctx.fillStyle = c.color; ctx.beginPath(); ctx.roundRect(-36, -15, 72, 23, 7); ctx.fill();
+        ctx.fillStyle = c.kind === "taxi" ? "#111827" : "#1e293b"; ctx.beginPath(); ctx.roundRect(-20, -25, 38, 13, 5); ctx.fill();
+        if (c.kind === "taxi") { ctx.fillStyle = "#09090b"; ctx.fillRect(-36, -4, 72, 5); }
+        if (kit.stripe) { ctx.fillStyle = kit.stripe; ctx.fillRect(-36, -5, 72, 4); }
+        ctx.fillStyle = "#09090b"; ctx.beginPath(); ctx.arc(-20, 9, 7, 0, Math.PI * 2); ctx.arc(20, 9, 7, 0, Math.PI * 2); ctx.fill();
+      }
+      if (isNight() || isSunset()) {
+        ctx.fillStyle = "rgba(254, 240, 138, 0.25)";
+        ctx.beginPath(); ctx.moveTo(32, -4); ctx.lineTo(120, -26); ctx.lineTo(120, 18); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawTree(t) {
+      ctx.save(); ctx.translate(t.x, t.y);
+      ctx.fillStyle = "#5c4033"; ctx.fillRect(-4, -10, 8, 16);
+      ctx.fillStyle = "#166534"; ctx.beginPath(); ctx.arc(0, -18, t.r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function performPunch() {
+      player.punchTimer = 14; camShake = 7; playSound(180, 0.08, "sawtooth");
+      for (const n of npcs) if (Math.hypot(n.x - player.x, n.y - player.y) < 70) { n.hitFlash = 14; n.hp = Math.max(20, n.hp - 15); }
+    }
+
+    function getNearestInteraction() {
+      if (player.inCar) return { type: "exitCar", text: "E / F انزل من السيارة" };
+      for (const sh of SHUBRA_SHOPS) if (Math.hypot(sh.x + sh.w / 2 - player.x, sh.y + sh.h / 2 - player.y) < 130) return { type: "shop", sh, text: sh.kind === "rest" ? `E ارتاح واشرب ${sh.name}` : `E اشتغل في ${sh.name}` };
+      for (const a of ATM_STATIONS) if (Math.hypot(a.x - player.x, a.y - player.y) < 110) return { type: "atm", a, text: `E استخدم ${a.name}` };
+      for (const c of cars) if (Math.hypot(c.x - player.x, c.y - player.y) < 115) return { type: "car", c, text: `E اركب ${c.label}` };
+      for (const n of npcs) if (Math.hypot(n.x - player.x, n.y - player.y) < 75) return { type: "npc", n, text: `E تحدث مع ${n.name}` };
+      for (const l of landmarks) if (Math.hypot(l.x + l.w / 2 - player.x, l.y + l.h / 2 - player.y) < 185) return { type: "landmark", l, text: `E ادخل ${l.name}` };
+      return null;
+    }
+
+    function interact(preferCar = false) {
+      if (preferCar) {
+        if (player.inCar) { player.inCar = null; return updateHUD(); }
+        const nearCar = cars.find(c => Math.hypot(c.x - player.x, c.y - player.y) < 120);
+        if (nearCar) { nearCar.cruise = false; player.inCar = nearCar; return updateHUD(); }
+      }
+      const act = getNearestInteraction(); if (!act) return;
+      if (act.type === "exitCar") { player.inCar = null; return updateHUD(); }
+      if (act.type === "car") { act.c.cruise = false; player.inCar = act.c; return updateHUD(); }
+      if (act.type === "shop") {
+        if (act.sh.kind === "rest") { if (money < 20) return showToast("تحتاج $20"); money -= 20; player.stamina = 100; saveGameProgress(); updateHUD(); return showToast("🥤 طاقتك 100%"); }
+        return openJobsMenu();
+      }
+      if (act.type === "atm") return openAtmMenu(act.a.provider);
+      if (act.type === "npc") { if (act.n.isFemale && !marriageState.married) return openMarriageMenu(); money += 25; updateHUD(); return showToast(`💬 ${act.n.name}: +$25`); }
+      if (act.type === "landmark") {
+        const l = act.l;
+        if (l.type === "phoneshop") return openPhoneStoreMenu();
+        if (l.id === "bank_misr") return openBankAccountMenu("misr", "بنك مصر", "EG-MSR");
+        if (l.id === "bank_nbe") return openBankAccountMenu("nbe", "البنك الأهلي", "EG-NBE");
+        if (l.id === "bank_cib") return openBankAccountMenu("cib", "بنك CIB", "EG-CIB");
+        if (l.id === "garage") return openWorkshopAndCarsMenu();
+        if (l.type === "housing") return openApartmentsMenu();
+        if (l.type === "gunshop") return openGunShopMenu();
+        if (l.type === "police") return openPoliceMenu();
+        if (l.kind === "elec") return openElectricCompaniesMenu(l.data);
+        if (l.kind === "water") return openWaterCompaniesMenu(l.data);
+        if (l.kind === "tel") return openMobileCarriersMenu(l.data);
+        if (l.type === "corp") return openCorpMenu(l);
+      }
+    }
+
+    function update(dt) {
+      frame++; worldClockMinutes = (worldClockMinutes + dt * 0.02) % 1440;
+      const sig = getTrafficSignal();
+
+      if (activeJobTask) {
+        activeJobTask.elapsed += dt;
+        const pct = Math.min(100, Math.round((activeJobTask.elapsed / activeJobTask.durationMs) * 100));
+        workProgressFillEl.style.width = `${pct}%`; workProgressPctEl.textContent = `${pct}%`;
+        if (activeJobTask.elapsed >= activeJobTask.durationMs) {
+          money += activeJobTask.totalPay; player.stamina = Math.max(0, player.stamina - activeJobTask.staminaCost);
+          playSound(880, 0.14, "triangle");
+          showToast(`✅ خلّصت الشغل في ${activeJobTask.place} وقبضت +$${activeJobTask.totalPay}`);
+          activeJobTask = null; workProgressBoxEl.style.display = "none"; saveGameProgress(); updateHUD();
+        }
+      } else if (player.stamina < 100 && !player.moving) player.stamina = Math.min(100, player.stamina + dt * 0.002);
+
+      for (const c of cars) {
+        if (!c.cruise || c === player.inCar) continue;
+        if (sig.key === "red" && Math.abs((c.x % BLOCK) - 0) < 60) continue;
+        if (c.axis === "y") { c.y += Math.sin(c.angle) * c.speed; if (c.y > WORLD_SIZE - 120 || c.y < 120) c.angle += Math.PI; }
+        else { c.x += Math.cos(c.angle) * c.speed; if (c.x > WORLD_SIZE - 120 || c.x < 120) c.angle += Math.PI; }
+      }
+
+      if (player.punchTimer > 0) player.punchTimer--;
+      if (camShake > 0) camShake *= 0.85;
+
+      const up = keys.w || keys.arrowup, down = keys.s || keys.arrowdown, left = keys.a || keys.arrowleft, right = keys.d || keys.arrowright;
+      if (player.inCar) {
+        const c = player.inCar;
+        if (left) c.angle -= 0.055; if (right) c.angle += 0.055;
+        const fuelFactor = uberCarSpec.fuel <= 2 ? 0.25 : 1, condFactor = 0.65 + (uberCarSpec.condition / 100) * 0.35;
+        const maxSpd = 9.5 * (uberCarSpec.speedBonus || 1) * fuelFactor * condFactor;
+        if (up) { c.speed = Math.min(maxSpd, c.speed + 0.28); uberCarSpec.fuel = Math.max(0, uberCarSpec.fuel - 0.008); uberCarSpec.condition = Math.max(10, uberCarSpec.condition - 0.002); }
+        else if (down) c.speed = Math.max(-3, c.speed - 0.25); else c.speed *= 0.95;
+        c.x = Math.max(40, Math.min(WORLD_SIZE - 40, c.x + Math.cos(c.angle) * c.speed));
+        c.y = Math.max(40, Math.min(WORLD_SIZE - 40, c.y + Math.sin(c.angle) * c.speed));
+        player.x = c.x; player.y = c.y; player.angle = c.angle;
+        if (Math.abs(c.speed) > 0.4) player.facing = Math.cos(c.angle) >= 0 ? 1 : -1;
+        playerCam.targetZoom = 0.84; updateUberRideProgress();
+      } else {
+        const ix = (right ? 1 : 0) - (left ? 1 : 0), iy = (down ? 1 : 0) - (up ? 1 : 0), len = Math.hypot(ix, iy);
+        const spd = keys.shift ? 7.2 : 4.4;
+        player.vx += ((len ? (ix / len) * spd : 0) - player.vx) * 0.22;
+        player.vy += ((len ? (iy / len) * spd : 0) - player.vy) * 0.22;
+        player.moving = Math.hypot(player.vx, player.vy) > 0.25;
+        if (player.moving) {
+          player.x = Math.max(40, Math.min(WORLD_SIZE - 40, player.x + player.vx));
+          player.y = Math.max(40, Math.min(WORLD_SIZE - 40, player.y + player.vy));
+          player.angle = Math.atan2(player.vy, player.vx);
+          if (Math.abs(player.vx) > 0.2) player.facing = player.vx > 0 ? 1 : -1;
+          player.walkCycle += 0.24; updateUberRideProgress();
+        }
+        playerCam.targetZoom = playerCam.mode === "close" ? 1.22 : (playerCam.mode === "overShoulder" ? 1.08 : 1.0);
+      }
+      playerCam.zoom += (playerCam.targetZoom - playerCam.zoom) * 0.1;
+
+      const offset = ROAD_W / 2 + SIDEWALK_W / 2;
+      for (const n of npcs) {
+        if (n.hitFlash > 0) n.hitFlash--;
+        if (n.moving) {
+          n.walkCycle += 0.16;
+          if (n.axis === "x") {
+            n.x += n.speed * n.dir;
+            n.facing = n.dir > 0 ? 1 : -1;
+            n.y = (n.laneCoord || 1000) + (n.sidewalkSide === "north" ? -offset : offset);
+            if (n.x < 560 || n.x > WORLD_SIZE - 560) n.dir *= -1;
+          } else {
+            n.y += n.speed * n.dir;
+            n.x = (n.laneCoord || 1000) + (n.sidewalkSide === "west" ? -offset : offset);
+            if (n.y < 560 || n.y > WORLD_SIZE - 560) n.dir *= -1;
+          }
+        }
+      }
+
+      const targetX = player.x + player.vx * 14 + player.facing * 55 - window.innerWidth / (2 * playerCam.zoom);
+      const targetY = player.y + player.vy * 10 - 38 - window.innerHeight / (2 * playerCam.zoom);
+      playerCam.x += (targetX - playerCam.x) * playerCam.smooth; playerCam.y += (targetY - playerCam.y) * playerCam.smooth;
+
+      const act = getNearestInteraction();
+      promptEl.style.display = act ? "block" : "none";
+      if (act) promptEl.textContent = act.text;
+      if (frame % 20 === 0) updateHUD();
+    }
+
+    function drawMinimap() {
+      const size = playerCam.mapExpanded ? 310 : 184;
+      miniCanvas.width = size; miniCanvas.height = size;
+      mctx.clearRect(0, 0, size, size);
+      mctx.fillStyle = isNight() ? "#0b1220" : "#18221b"; mctx.fillRect(0, 0, size, size);
+      mctx.save();
+      if (playerCam.mapRotate) { mctx.translate(size / 2, size / 2); mctx.rotate(-(player.angle || 0)); mctx.translate(-size / 2, -size / 2); }
+      const s = size / WORLD_SIZE;
+      mctx.strokeStyle = "rgba(148,163,184,0.65)"; mctx.lineWidth = Math.max(2, SIDEWALK_W * s * 2);
+      for (let g = 0; g <= WORLD_SIZE; g += BLOCK) {
+        mctx.beginPath(); mctx.moveTo(g * s, 0); mctx.lineTo(g * s, size); mctx.stroke();
+        mctx.beginPath(); mctx.moveTo(0, g * s); mctx.lineTo(size, g * s); mctx.stroke();
+      }
+      mctx.strokeStyle = "rgba(226,232,240,0.34)"; mctx.lineWidth = 2;
+      for (let g = 0; g <= WORLD_SIZE; g += BLOCK) {
+        mctx.beginPath(); mctx.moveTo(g * s, 0); mctx.lineTo(g * s, size); mctx.stroke();
+        mctx.beginPath(); mctx.moveTo(0, g * s); mctx.lineTo(size, g * s); mctx.stroke();
+      }
+      for (const l of landmarks) { mctx.fillStyle = l.type === "phoneshop" ? "#c084fc" : (l.type === "police" ? "#3b82f6" : (l.type === "gunshop" ? "#ef4444" : l.wall)); mctx.fillRect(l.x * s - 4, l.y * s - 4, 8, 8); }
+      const target = uberRide ? (uberRide.stage === "to_pickup" ? uberRide.pickup : uberRide.dropoff) : customWaypoint;
+      if (target) {
+        mctx.strokeStyle = "#facc15"; mctx.setLineDash([4, 4]); mctx.lineWidth = 2;
+        mctx.beginPath(); mctx.moveTo(player.x * s, player.y * s); mctx.lineTo(target.x * s, target.y * s); mctx.stroke();
+        mctx.setLineDash([]);
+      }
+      mctx.fillStyle = "#facc15"; mctx.beginPath(); mctx.arc(player.x * s, player.y * s, 5, 0, Math.PI * 2); mctx.fill();
+      mctx.restore();
+    }
+
+    function draw() {
+      const w = window.innerWidth, h = window.innerHeight;
+      ctx.fillStyle = isNight() ? "#0d1612" : "#1c261f"; ctx.fillRect(0, 0, w, h);
+      const sx = (Math.random() - 0.5) * camShake, sy = (Math.random() - 0.5) * camShake;
+      ctx.save(); ctx.scale(playerCam.zoom, playerCam.zoom); ctx.translate(-playerCam.x + sx, -playerCam.y + sy);
+
+      ctx.fillStyle = isNight() ? "#1b2029" : "#272d38";
+      for (let x = 0; x <= WORLD_SIZE; x += BLOCK) ctx.fillRect(x - ROAD_W / 2, 0, ROAD_W, WORLD_SIZE);
+      for (let y = 0; y <= WORLD_SIZE; y += BLOCK) ctx.fillRect(0, y - ROAD_W / 2, WORLD_SIZE, ROAD_W);
+      drawSidewalks();
+      ctx.strokeStyle = "rgba(250,204,21,0.4)"; ctx.setLineDash([18, 18]); ctx.lineWidth = 3;
+      for (let x = 0; x <= WORLD_SIZE; x += BLOCK) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_SIZE); ctx.stroke(); }
+      for (let y = 0; y <= WORLD_SIZE; y += BLOCK) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_SIZE, y); ctx.stroke(); }
+      ctx.setLineDash([]);
+
+      for (const sh of SHUBRA_SHOPS) {
+        ctx.fillStyle = sh.color; ctx.beginPath(); ctx.roundRect(sh.x, sh.y, sh.w, sh.h, 8); ctx.fill();
+        ctx.fillStyle = "#fef08a"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(sh.name, sh.x + sh.w / 2, sh.y + sh.h / 2 + 4);
+      }
+      for (const a of ATM_STATIONS) { ctx.fillStyle = "#34d399"; ctx.fillRect(a.x - 9, a.y - 9, 18, 18); }
+
+      const renderables = [
+        ...landmarks.map(l => ({ y: l.y + l.h, draw: () => drawBuilding3D(l) })),
+        ...trees.map(t => ({ y: t.y, draw: () => drawTree(t) })),
+        ...cars.map(c => ({ y: c.y, draw: () => drawCar25D(c) })),
+        ...npcs.map(n => ({ y: n.y, draw: () => drawDetailedCharacter25D(n, false) }))
+      ];
+      if (!player.inCar) renderables.push({ y: player.y, draw: () => drawDetailedCharacter25D(player, true) });
+      renderables.sort((a, b) => a.y - b.y);
+      for (const r of renderables) r.draw();
+      ctx.restore();
+
+      if (isSunset()) { ctx.fillStyle = "rgba(251, 146, 60, 0.14)"; ctx.fillRect(0, 0, w, h); }
+      else if (isNight() && !metersState.powerCut) { ctx.fillStyle = "rgba(7, 14, 34, 0.36)"; ctx.fillRect(0, 0, w, h); }
+      drawMinimap();
+
+      pcamCtx.clearRect(0, 0, 224, 112);
+      pcamCtx.fillStyle = isNight() ? "#0b1220" : (isSunset() ? "#9a3412" : "#1e3a5f"); pcamCtx.fillRect(0, 0, 224, 66);
+      pcamCtx.fillStyle = "#242933"; pcamCtx.fillRect(0, 66, 224, 46);
+      pcamCtx.save(); pcamCtx.translate(112, 84); pcamCtx.scale(player.facing || 1, 1);
+      pcamCtx.fillStyle = player.shirt; pcamCtx.beginPath(); pcamCtx.roundRect(-10, -18, 20, 18, 6); pcamCtx.fill();
+      pcamCtx.fillStyle = player.skin; pcamCtx.beginPath(); pcamCtx.arc(0, -25, 7.5, 0, Math.PI * 2); pcamCtx.fill();
+      pcamCtx.restore();
+      pcamCtx.fillStyle = "#bae6fd"; pcamCtx.font = "bold 10.5px sans-serif"; pcamCtx.textAlign = "center";
+      pcamCtx.fillText(`${formatClock()} • ${getActivePhone().name.split(" (")[0]}`, 112, 106);
+    }
+
+    function loop(now = performance.now()) { const dt = Math.min(50, now - lastTime); lastTime = now; update(dt); draw(); requestAnimationFrame(loop); }
+    function normalizeKey(e) { const map = { KeyW: "w", KeyA: "a", KeyS: "s", KeyD: "d", KeyE: "e", KeyF: "f", KeyK: "k", ShiftLeft: "shift", ShiftRight: "shift", ArrowUp: "arrowup", ArrowDown: "arrowdown", ArrowLeft: "arrowleft", ArrowRight: "arrowright" }; return map[e.code] || (e.key || "").toLowerCase(); }
+
+    miniCanvas.addEventListener("click", e => {
+      const r = miniCanvas.getBoundingClientRect(); const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+      if (e.shiftKey) { customWaypoint = { x: nx * WORLD_SIZE, y: ny * WORLD_SIZE }; showToast("📍 تم تحديد وجهة"); }
+      else { playerCam.mapExpanded = !playerCam.mapExpanded; miniCanvas.classList.toggle("expanded", playerCam.mapExpanded); }
+    });
+
+    window.addEventListener("keydown", e => {
+      const k = normalizeKey(e);
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", "space"].includes(k)) e.preventDefault();
+      keys[k] = true;
+      if (k === "e" && !e.repeat) interact(false);
+      if (k === "f" && !e.repeat) interact(true);
+      if (k === "k" && !e.repeat) openJobsMenu();
+      if ((e.code === "KeyJ" || e.code === "Enter") && !e.repeat) performPunch();
+      if (e.code === "KeyH" && !e.repeat) document.body.classList.toggle("show-ui-buttons");
+      if (e.code === "KeyR" && !e.repeat) playerCam.mapRotate = !playerCam.mapRotate;
+      if (e.code === "KeyV" && !e.repeat) playerCam.targetZoom = playerCam.targetZoom > 1.1 ? 0.9 : 1.25;
+      if (e.code === "KeyC" && !e.repeat) { const o = ["ahead", "overShoulder", "close"]; playerCam.mode = o[(o.indexOf(playerCam.mode) + 1) % o.length]; updateHUD(); }
+    });
+    window.addEventListener("keyup", e => { keys[normalizeKey(e)] = false; });
+    window.addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+
+    document.querySelectorAll(".touch-btn[data-key]").forEach(btn => {
+      const k = btn.dataset.key;
+      btn.addEventListener("pointerdown", e => { e.preventDefault(); keys[k] = true; btn.classList.add("active"); });
+      btn.addEventListener("pointerup", e => { e.preventDefault(); keys[k] = false; btn.classList.remove("active"); });
+      btn.addEventListener("pointerleave", () => { keys[k] = false; btn.classList.remove("active"); });
+    });
+    document.getElementById("btnPunch").onclick = performPunch;
+    document.getElementById("btnInteractE").onclick = () => interact(false);
+    document.getElementById("btnInteractF").onclick = () => interact(true);
+    document.getElementById("btnHorn").onclick = () => playSound(520, 0.16, "sawtooth");
+
+    phoneModelPillEl.onclick = openPhoneStoreMenu;
+    bankPillEl.onclick = () => openBankAccountMenu("misr", "بنك مصر", "EG-MSR");
+    nbePillEl.onclick = () => openBankAccountMenu("nbe", "البنك الأهلي", "EG-NBE");
+    cibPillEl.onclick = () => openBankAccountMenu("cib", "بنك CIB", "EG-CIB");
+    elecPillEl.onclick = () => openElectricCompaniesMenu();
+    waterPillEl.onclick = () => openWaterCompaniesMenu();
+    carrierPillEl.onclick = () => openMobileCarriersMenu();
+    marriagePillEl.onclick = openMarriageMenu;
+    metersPillEl.onclick = () => openElectricCompaniesMenu();
+    wifiPillEl.onclick = openWifiRouterMenu;
+    atmPillEl.onclick = () => openAtmMenu("misr");
+    carSpecPillEl.onclick = openWorkshopAndCarsMenu;
+    homePillEl.onclick = openApartmentsMenu;
+
+    function openPhoneModal() {
+      const active = getActivePhone();
+      applyPhoneTheme();
+      iphoneColorsEl.innerHTML = IPHONE_FINISHES.map(f => `<button class="color-chip ${iphoneState.color === f.id ? "active" : ""}" onclick="iphoneState.color='${f.id}';applyPhoneTheme();saveGameProgress();updateHUD();openPhoneModal();iphoneFrameEl.style.display='flex';">${f.name}</button>`).join("");
+      iphoneInfoEl.textContent = `الجهاز: ${active.name}\nالرصيد: $${money.toLocaleString()} • محفظة Uber: $${uberWallet}\nالأجهزة المملوكة: ${ownedPhones.length}/${PHONE_STORE_CATALOG.length}`;
+      iphoneOrdersEl.innerHTML = uberOffers.slice(0, 5).map(o => `<div class="order-card"><div class="order-row"><span>${o.tier} • ${o.passenger}</span><span>$${o.fare}</span></div><button class="order-accept" onclick="acceptUberOffer(${o.id})">قبول</button></div>`).join("");
+      iphoneFrameEl.style.display = iphoneFrameEl.style.display === "flex" ? "none" : "flex";
+    }
+    iphoneMiniCardEl.onclick = openPhoneModal;
+    document.getElementById("togglePhoneShop").onclick = openPhoneStoreMenu;
+    document.getElementById("toggleTel").onclick = () => openDialog("📶⚡💧 الشركات", "اختر القطاع:", [
+      { label: "⚡ شركات الكهرباء", onClick: () => openElectricCompaniesMenu() },
+      { label: "💧 شركات المياه", onClick: () => openWaterCompaniesMenu() },
+      { label: "📶 شركات الموبايل", onClick: () => openMobileCarriersMenu() },
+      { label: "إغلاق", onClick: () => {} }
+    ]);
+    document.getElementById("toggleLife").onclick = openMarriageMenu;
+    document.getElementById("toggleAtm").onclick = () => openAtmMenu("misr");
+    document.getElementById("toggleCam").onclick = () => { const o = ["ahead", "overShoulder", "close"]; playerCam.mode = o[(o.indexOf(playerCam.mode) + 1) % o.length]; updateHUD(); };
+    document.getElementById("toggleIncome").onclick = openJobsMenu;
+    gfxToggleBtn.onclick = () => { gfxIdx = (gfxIdx + 1) % GFX_PRESETS.length; applyGraphicsPreset(); };
+    document.getElementById("toggleId").onclick = () => openDialog("🪪 هويتي", `اللعبة: ${GAME_TITLE}\nالوظيفة: ${job}\nالموبايل: ${getActivePhone().name}`, [{ label: "إغلاق", onClick: () => {} }]);
+    document.getElementById("toggleUpg").onclick = openWorkshopAndCarsMenu;
+    document.getElementById("toggleUber").onclick = () => openDialog("🚖 Uber", `المحفظة: $${uberWallet}`, uberOffers.slice(0, 6).map(o => ({ label: `${o.tier} • ${o.passenger} ($${o.fare})`, onClick: () => acceptUberOffer(o.id) })).concat([{ label: "إغلاق", onClick: () => {} }]));
+    document.getElementById("togglePhone").onclick = openPhoneModal;
+    document.getElementById("ipStoreBtn").onclick = () => { iphoneFrameEl.style.display = "none"; openPhoneStoreMenu(); };
+    document.getElementById("ipTransferBtn").onclick = () => { ensureBankAccount("misr"); banks.misr.balance += uberWallet; uberWallet = 0; saveGameProgress(); updateHUD(); };
+    document.getElementById("ipFleetBtn").onclick = () => { iphoneFrameEl.style.display = "none"; openWorkshopAndCarsMenu(); };
+    document.getElementById("ipRefreshOrdersBtn").onclick = () => { refreshUberOffers(); updateHUD(); showToast("🔄 100 طلب جديد"); };
+    document.getElementById("ipWifiBtn").onclick = () => { iphoneFrameEl.style.display = "none"; openWifiRouterMenu(); };
+    document.getElementById("ipTelBtn").onclick = () => { iphoneFrameEl.style.display = "none"; openMobileCarriersMenu(); };
+    document.getElementById("ipMetersBtn").onclick = () => { iphoneFrameEl.style.display = "none"; openElectricCompaniesMenu(); };
+    document.getElementById("ipCloseBtn").onclick = () => { iphoneFrameEl.style.display = "none"; };
+
+    resetGame();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
